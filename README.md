@@ -10,6 +10,7 @@ Designed for direct CDN delivery via ESM or `<script>` tags—no server calls, n
 
 - [Installation & CDN Usage](#installation--cdn-usage)
 - [Quick Start](#quick-start)
+- [Authoring recipes](#authoring-recipes)
 - [Custom Elements & Attributes](#custom-elements--attributes)
   - [`<act-math>`](#act-math)
   - [`<act-symb>`](#act-symb)
@@ -75,6 +76,54 @@ Use `<act-math>` to write inline LaTeX macros directly from `actuarialsymbol.dtx
   Reserve notation:
   <act-math>\reserve*[t]{\Ax{x:\angln}}</act-math>
 </p>
+```
+
+---
+
+## Authoring recipes
+
+Copy-paste recipes for everyday actuarial work. Each block is a complete payload for `<act-math>` (or the playground code pane on the demo site) — one formula per line.
+
+### Insurance, pure endowments & endowments
+
+```html
+<act-math>\Ax{\termxn}</act-math>
+<act-math>\Ax{\pureendowxn}</act-math>
+<act-math>\Ax{\endowxn}</act-math>
+<act-math>\Ax*{\group{xy}:\angln}</act-math>
+```
+
+### Annuities: due, continuous & complete
+
+```html
+<act-math>\ax**{x:\angln}</act-math>
+<act-math>\ax*{x:\angln}</act-math>
+<act-math>\sx**{x:\angln}</act-math>
+<act-math>\eringx{x}</act-math>
+```
+
+### Joint lives & precedence
+
+```html
+<act-math>\Ax*{\group{xy}:\angln}</act-math>
+<act-math>\qx{\firsttop{x}\secondbottom{y}}</act-math>
+<act-math>\ax**{\nthtop[2]{1}{x}\nthbottom{2}{2}{y}}</act-math>
+```
+
+### Premiums, reserves & paid-up
+
+```html
+<act-math>\premium[t]{\Ax{\endowxn}}</act-math>
+<act-math>\reserve*[t]{\Ax{x:\angln}}</act-math>
+<act-math>\paidup[t]{\Ax{x:\anglk}}</act-math>
+```
+
+### Increasing & decreasing
+
+```html
+<act-math>\Ia**{x:\angln}</act-math>
+<act-math>\IA*{x:\angln}</act-math>
+<act-math>\Ds{x:\angln}</act-math>
 ```
 
 ---
