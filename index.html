@@ -2,42 +2,124 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>actuarial-symbols Complete Test Suite</title>
-  <script type="module" src="./src/actuarial-symbols.js"></script>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; font-size: 18px; line-height: 2; padding: 2rem; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #f4f4f5; padding: 1rem; border-radius: 6px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>actuarial-symbols — actuarial notation for the web</title>
+  <meta name="description" content="Zero-dependency Web Components for pixel-perfect actuarial notation. Write LaTeX-style actuarial macros, see them rendered instantly." />
+  <link rel="stylesheet" href="./assets/pico.min.css" />
+  <link rel="stylesheet" href="./assets/site.css" />
+  <script>
+    // Apply the stored (or system) theme before first paint — no flash.
+    (() => {
+      const stored = localStorage.getItem('theme');
+      const theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
 </head>
 <body>
-  <p>
-    <strong>Insurance &amp; Endowments:</strong>
-    <act-math>\Ax{\termxn}</act-math> +
-    <act-math>\Ax{\pureendowxn}</act-math> =
-    <act-math>\Ax{\endowxn}</act-math> |
-    Continuous: <act-math>\Ax*{\group{xy}:\angln}</act-math>
-  </p>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-name">actuarial-symbols</span>
+        <span class="version">v1.1.0</span>
+      </a>
 
-  <p>
-    <strong>Annuities &amp; Increasing/Decreasing:</strong>
-    <act-math>\ax**{x:\angln}</act-math>,
-    <act-math>\ax*{x:\angln}</act-math>,
-    <act-math>\IA{x:\angln}</act-math>,
-    <act-math>\Ia**{x:\angln}</act-math>,
-    <act-math>\eringx{x}</act-math>
-  </p>
+      <div class="tabbar" role="tablist" aria-label="Sections">
+        <button class="tab" role="tab" id="tab-playground" aria-controls="panel-playground" aria-selected="true" tabindex="0">Playground</button>
+        <button class="tab" role="tab" id="tab-docs" aria-controls="panel-docs" aria-selected="false" tabindex="-1">Documentation</button>
+      </div>
 
-  <p>
-    <strong>Premiums, Reserves &amp; Precedence:</strong>
-    <act-math>\premium[t]{\Ax{\endowxn}}</act-math>,
-    <act-math>\reserve*[t]{\Ax{x}}</act-math>,
-    <act-math>\qx[t]{\firsttop{x}\secondbottom{y}}</act-math>
-  </p>
+      <div class="header-actions">
+        <a class="header-link" href="https://github.com/ErChulo/webIAN-google" target="_blank" rel="noopener">GitHub</a>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+      </div>
+    </div>
+  </header>
 
-  <p class="mono">
-    <strong>Monospace Parity:</strong>
-    <act-math>\actsymb[n][2]{A}{\joint{xy}}[(m)]</act-math> |
-    <act-math>\paidup[t]{\Ax{x:\anglk}}</act-math>
-  </p>
+  <main>
+    <!-- ============================== PLAYGROUND ============================== -->
+    <section id="panel-playground" role="tabpanel" aria-labelledby="tab-playground" class="panel">
+      <div class="workspace">
+        <article class="pane" id="code-pane" aria-label="LaTeX input">
+          <header class="pane-head">
+            <span class="pane-title">LaTeX input</span>
+            <span class="pane-actions">
+              <button class="sm secondary outline" id="btn-copy" type="button">Copy</button>
+              <button class="sm secondary outline" id="btn-clear" type="button">Clear</button>
+            </span>
+          </header>
+          <textarea id="code-input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="LaTeX source, one formula per line">\Ax{\termxn} + \Ax{\pureendowxn} = \Ax{\endowxn}
+\ax**{x:\angln}
+\reserve*[t]{\Ax{\group{xy}:\angln}}</textarea>
+          <footer class="pane-foot">
+            <span class="hint">One formula per line &middot; <button type="button" class="linklike" id="open-widget">insert a macro</button></span>
+            <span class="examples" aria-label="Example formulas">
+              <button class="chip" type="button" data-code="\Ax{\termxn} + \Ax{\pureendowxn} = \Ax{\endowxn}">Endowment identity</button>
+              <button class="chip" type="button" data-code="\ax**{x:\angln}">Annuity-due</button>
+              <button class="chip" type="button" data-code="\reserve*[t]{\Ax{\group{xy}:\angln}}">Joint reserve</button>
+              <button class="chip" type="button" data-code="\Ia**{x:\angln}">Increasing</button>
+              <button class="chip" type="button" data-code="\qx[t]{\firsttop{x}\secondbottom{y}}">Precedence</button>
+            </span>
+          </footer>
+        </article>
+
+        <article class="pane" id="preview-pane" aria-label="Rendered preview">
+          <header class="pane-head">
+            <span class="pane-title">Preview</span>
+            <span class="pane-actions">
+              <button class="sm secondary outline" id="btn-widget" type="button" aria-expanded="false" aria-controls="widget">Learn LaTeX&nbsp;&#8505;</button>
+            </span>
+          </header>
+          <div class="preview-body" id="preview" aria-live="polite"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =============================== DOCS =============================== -->
+    <section id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" class="panel" hidden>
+      <div class="docs-layout">
+        <aside class="docs-toc" aria-label="Documentation sections">
+          <p class="toc-label">On this page</p>
+          <nav id="docs-toc"></nav>
+        </aside>
+        <article class="docs-content" id="docs-content">
+          <p class="docs-loading">Loading documentation&hellip;</p>
+        </article>
+      </div>
+      <footer class="site-footer">
+        <small>
+          MIT &copy; 2026 ErChulo &middot;
+          <a href="https://github.com/ErChulo/webIAN-google">GitHub</a> &middot;
+          <a href="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-google@v1.1.0/dist/actuarial-symbols.esm.js">jsDelivr CDN</a> &middot;
+          <a href="./test.html">test suite</a>
+        </small>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ========================= LaTeX learning widget ========================= -->
+  <div class="widget-backdrop" id="widget-backdrop" hidden></div>
+  <aside class="widget" id="widget" aria-label="LaTeX macro cheat sheet" aria-hidden="true">
+    <header class="widget-head">
+      <strong>LaTeX macro cheat&nbsp;sheet</strong>
+      <button class="icon-btn" id="widget-close" type="button" aria-label="Close cheat sheet">&times;</button>
+    </header>
+    <div class="widget-note">
+      <p>This library renders a <strong>LaTeX-style macro subset</strong> taken from
+      <code>actuarialsymbol.dtx</code>&nbsp;&amp;&nbsp;<code>actuarialangle.sty</code>.
+      Write those macros inside <code>&lt;act-math&gt;</code> &mdash; no LaTeX install and
+      <strong>no MathML</strong> required. Click any row to insert it into the editor.</p>
+    </div>
+    <input type="search" id="macro-search" placeholder="Filter macros&hellip;" aria-label="Filter macros" />
+    <div class="widget-list" id="macro-list"></div>
+  </aside>
+
+  <noscript>
+    <div class="noscript-note">This playground needs JavaScript. The library itself is plain Web Components &mdash; see the <a href="https://github.com/ErChulo/webIAN-google#readme">README</a>.</div>
+  </noscript>
+
+  <script type="module" src="./dist/actuarial-symbols.esm.js"></script>
+  <script type="module" src="./assets/site.js"></script>
 </body>
 </html>
