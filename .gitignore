@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Note: dist/ is intentionally tracked — jsDelivr's gh/ CDN serves it
+# directly from tagged commits, and the release workflow rebuilds it.
