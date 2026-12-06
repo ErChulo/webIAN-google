@@ -1,5 +1,5 @@
 import { getSheet } from './styles.js';
-import { escapeHtml, renderTex, hasCapPrincipal } from './parser.js';
+import { escapeHtml, renderTex, hasCapPrincipal, renderSymbolGrid } from './parser.js';
 import { loadFonts, fontsSettled } from './fonts.js';
 
 // R7.5: import-safe on Node/SSR — no HTMLElement outside the browser.
@@ -136,27 +136,9 @@ export class ActSymb extends BaseActuarialElement {
   }
   render() {
     const { principal, ul, ll, ur, lr, accent, prefix } = this.getConfig();
-    let accentHtml = '';
-    if (accent === 'due') accentHtml = `<span class="accent-due" aria-hidden="true"></span>`;
-    else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
-    else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
-    else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
-
-    const core = `
-      <span class="grid" part="grid">
-        <span class="script ul" part="ul">${renderTex(ul)}</span>
-        <span class="script ll" part="ll">${renderTex(ll)}</span>
-        <span class="principal" part="principal">
-          <span class="accent-wrap${hasCapPrincipal(principal) ? ' cap' : ''}">${accentHtml}${renderTex(principal)}</span>
-        </span>
-        <span class="script ur" part="ur">${renderTex(ur)}</span>
-        <span class="script lr" part="lr">${renderTex(lr)}</span>
-      </span>
-    `;
-
-    this.shadowRoot.innerHTML = prefix
-      ? `<span class="prefix-wrap"><span class="prefix-char">${renderTex(prefix)}</span>(${core})</span>`
-      : core;
+    this.shadowRoot.innerHTML = renderSymbolGrid({
+      prefix, ul, ll, principal: renderTex(principal), ur, lr, accent,
+    });
   }
 }
 

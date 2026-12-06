@@ -374,9 +374,9 @@ Accept `[ll][ul]{benefit}[ur]`.
 - Life-table shortcuts `\lx` / `<act-lx>` use a plain `l` instead of TeX's
   `\ell`; `\Lx` and `\Dx` use plain capitals instead of calligraphic
   `\mathcal{L}` and `\mathcal{D}`.
-- Reserve marks in `\reserve[ll][ul]{benefit}[ur]` are laid out around the
-  benefit rather than the reserve `V` (the same issue affects `\premium`
-  and `\paidup`). These remain outside the accent/status fix.
+- Premium, reserve, and paid-up mark placement has only been checked for the
+  supplied examples; other script combinations remain unverified and may be
+  misplaced.
 
 
 This library is a structural re-implementation of the macro set documented in
@@ -401,7 +401,11 @@ Components inherit `font-size` and `color`. The default font is the bundled Arim
 | :--- | :--- | :--- |
 | `--act-script-scale` | `0.7` | Font size multiplier for corner scripts (`ul`, `ll`, `ur`, `lr`). |
 | `--act-script-gap` | `0.04em` | Horizontal padding between the principal symbol and corner scripts. |
-| `--act-sub-shift` | `0.2em` | Lower script baseline displacement. |
+| `--act-sub-shift` | `0.15em` | Lower script baseline displacement. |
+| `--act-angle-sub-shift` | `0.24em` | Lower script displacement when a duration angle is present. |
+| `--act-tall-angle-sub-shift` | `0.35em` | Lower shift when the angle contains a tall glyph. |
+| `--act-prefix-sub-shift` | `0.25em` | Lower shift for a left prefix script. |
+| `--act-sup-sub-shift` | `0.33em` | Lower script displacement when an upper script is present. |
 | `--act-sup-shift` | `0.42em` | Upper script baseline displacement. |
 | `--act-stroke` | `max(1px, 0.065em)` | Line thickness for actuarial angles, roofs, overlines, and continuous bars. |
 | `--act-twolet-kern` | `-0.07em` | Horizontal kerning between letters inside `\twoletsymb` (e.g., `(IA)`). |

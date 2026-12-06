@@ -191,9 +191,9 @@ test('R1: \\premium*/\\reserve*/\\paidup* bar the prefix only', () => {
   assert.equal((star.match(/accent-bar/g) || []).length, 1,
     'exactly one bar for \\premium*');
   assert.match(star,
-    /<span class="prefix-wrap"><span class="prefix-char"><span class="accent-wrap cap"><span class="accent-bar">/,
+    /<span class="prefix-char"><span class="accent-wrap cap"><span class="accent-bar">/,
     'bar sits inside the prefix wrapper');
-  const grid = star.split('<span class="grid"')[1] || '';
+  const grid = star.split('(<span class="accent-wrap')[1] || '';
   assert.ok(!grid.includes('accent-bar'), 'no bar on the inner benefit');
 
   assert.equal((renderTex('\\premium[t]{\\Ax{x}}').match(/accent-bar/g) || []).length, 0,

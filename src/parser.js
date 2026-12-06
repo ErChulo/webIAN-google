@@ -77,7 +77,7 @@ export function hasCapPrincipal(principal) {
   return /^[A-Z]/.test(principal.replace(/<[^>]*>/g, '').trim());
 }
 
-function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '', prefixAccent = '' }, depth = 0) {
+export function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '', prefixAccent = '' }, depth = 0) {
   let accentHtml = '';
   if (accent === 'due') accentHtml = `<span class="accent-due" aria-hidden="true"></span>`;
   else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
@@ -90,20 +90,23 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
     ? `<span class="accent-wrap${hasCapPrincipal(prefix) ? ' cap' : ''}"><span class="accent-bar"></span>${renderTex(prefix, depth + 1)}</span>`
     : renderTex(prefix, depth + 1);
 
+  const principalHtml = `<span class="accent-wrap${hasCapPrincipal(principal) ? ' cap' : ''}">${accentHtml}${principal}</span>`;
+  const lrHtml = renderTex(lr, depth + 1);
+  const gridClass = `grid${ul || ur ? ' has-sup' : ''}${lrHtml.includes('class="angl"') ? ' has-angle' : ''}${/class="angl"[^>]*>\s*[bdfhklt]/i.test(lrHtml) ? ' has-tall-angle' : ''}`;
   const core = `
-    <span class="grid" part="grid">
+    <span class="${gridClass}" part="grid">
       <span class="script ul" part="ul">${renderTex(ul, depth + 1)}</span>
       <span class="script ll" part="ll">${renderTex(ll, depth + 1)}</span>
       <span class="principal" part="principal">
-        <span class="accent-wrap${hasCapPrincipal(principal) ? ' cap' : ''}">${accentHtml}${principal}</span>
+        ${prefix ? `<span class="prefix-char">${prefixHtml}</span>` : principalHtml}
       </span>
       <span class="script ur" part="ur">${renderTex(ur, depth + 1)}</span>
-      <span class="script lr" part="lr">${renderTex(lr, depth + 1)}</span>
+      <span class="script lr" part="lr">${lrHtml}</span>
     </span>
   `;
 
   if (prefix) {
-    return `<span class="prefix-wrap"><span class="prefix-char">${prefixHtml}</span>(${core})</span>`;
+    return `<span class="prefix-wrap">${core}(${principalHtml})</span>`;
   }
   return core;
 }

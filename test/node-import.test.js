@@ -10,7 +10,7 @@ test('R7.5: dist ESM bundle imports without a DOM and renders', async () => {
     assert.equal(typeof m[name], 'function', `${name} export`);
   }
   const html = m.renderTex('\\Ax{x:\\angln}');
-  assert.ok(html.includes('class="grid"'), 'renders in plain Node');
+  assert.match(html, /class="grid(?: [^"]*)?"/, 'renders in plain Node');
   assert.ok(!html.includes('\\'), 'no leaked backslash');
 });
 

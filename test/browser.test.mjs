@@ -202,8 +202,8 @@ test('R1: browser renderTex bars the prefix of \\premium* only', { skip }, async
   });
   assert.equal((out.star.match(/accent-bar/g) || []).length, 1);
   assert.match(out.star,
-    /<span class="prefix-wrap"><span class="prefix-char"><span class="accent-wrap cap"><span class="accent-bar">/);
-  const grid = out.star.split('<span class="grid"')[1] || '';
+    /<span class="prefix-char"><span class="accent-wrap cap"><span class="accent-bar">/);
+  const grid = out.star.split('(<span class="accent-wrap')[1] || '';
   assert.ok(!grid.includes('accent-bar'), 'no bar on the inner benefit');
   assert.equal((out.plain.match(/accent-bar/g) || []).length, 0, 'no star, no bar');
   assert.equal((out.symb.match(/accent-bar/g) || []).length, 0, 'actsymb without accent has no bar');

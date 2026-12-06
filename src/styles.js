@@ -8,7 +8,11 @@ const css = `
     line-height: 1;
     white-space: nowrap;
     --act-script-scale: 0.7;
-    --act-sub-shift: 0.2em;
+    --act-sub-shift: 0.15em;
+    --act-angle-sub-shift: 0.24em;
+    --act-sup-sub-shift: 0.33em;
+    --act-tall-angle-sub-shift: 0.35em;
+    --act-prefix-sub-shift: 0.25em;
     --act-sup-shift: 0.42em;
     --act-script-gap: 0.04em;
     --act-stroke: max(1px, 0.065em);
@@ -47,6 +51,11 @@ const css = `
   .ur, .lr { grid-column: 3; grid-row: 1; text-align: left; }
   .ul, .ur { top: calc(-1 * var(--act-sup-shift) / var(--act-script-scale)); }
   .ll, .lr { top: calc(var(--act-sub-shift) / var(--act-script-scale)); }
+
+  .has-angle > .ll, .has-angle > .lr { top: calc(var(--act-angle-sub-shift) / var(--act-script-scale)); }
+  .has-tall-angle > .ll, .has-tall-angle > .lr { top: calc(var(--act-tall-angle-sub-shift) / var(--act-script-scale)); }
+  .prefix-wrap > .grid > .ll { top: calc(var(--act-prefix-sub-shift) / var(--act-script-scale)); }
+  .has-sup > .ll, .has-sup > .lr { top: calc(var(--act-sup-sub-shift) / var(--act-script-scale)); }
 
   /* Extended \actsymb prefix for \premium, \reserve, \paidup */
   .prefix-wrap {
@@ -149,7 +158,7 @@ const css = `
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 0.35em;
+    bottom: 0.44em;
     font-size: 0.78em;
     line-height: 1;
     pointer-events: none;
