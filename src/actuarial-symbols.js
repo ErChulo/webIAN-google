@@ -1,5 +1,5 @@
 import { getSheet } from './styles.js';
-import { escapeHtml, renderTex } from './parser.js';
+import { escapeHtml, renderTex, hasCapPrincipal } from './parser.js';
 import { loadFonts, fontsSettled } from './fonts.js';
 
 // R7.5: import-safe on Node/SSR — no HTMLElement outside the browser.
@@ -110,7 +110,7 @@ export class ActTwoLet extends BaseActuarialElement {
     const second = escapeHtml(this.getAttribute('second') || 'A');
     const accent = this.getAttribute('accent') || '';
     let secondHtml = second;
-    if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${second}</span>`;
+    if (accent === 'bar') secondHtml = `<span class="accent-wrap${hasCapPrincipal(second) ? ' cap' : ''}"><span class="accent-bar"></span>${second}</span>`;
     if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-due" aria-hidden="true"></span>${second}</span>`;
     this.shadowRoot.innerHTML = `<span class="twolet">(${first}<span class="twolet-second">${secondHtml}</span>)</span>`;
   }
@@ -147,7 +147,7 @@ export class ActSymb extends BaseActuarialElement {
         <span class="script ul" part="ul">${renderTex(ul)}</span>
         <span class="script ll" part="ll">${renderTex(ll)}</span>
         <span class="principal" part="principal">
-          <span class="accent-wrap">${accentHtml}${renderTex(principal)}</span>
+          <span class="accent-wrap${hasCapPrincipal(principal) ? ' cap' : ''}">${accentHtml}${renderTex(principal)}</span>
         </span>
         <span class="script ur" part="ur">${renderTex(ur)}</span>
         <span class="script lr" part="lr">${renderTex(lr)}</span>

@@ -73,6 +73,10 @@ function readStars(str, pos) {
   return { stars: '', nextPos: pos };
 }
 
+export function hasCapPrincipal(principal) {
+  return /^[A-Z]/.test(principal.replace(/<[^>]*>/g, '').trim());
+}
+
 function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '', prefixAccent = '' }, depth = 0) {
   let accentHtml = '';
   if (accent === 'due') accentHtml = `<span class="accent-due" aria-hidden="true"></span>`;
@@ -83,7 +87,7 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
   // prefixAccent === 'bar' draws the overline on the prefix character only
   // (e.g. P̄ for \premium*), never on the inner benefit.
   const prefixHtml = prefixAccent === 'bar'
-    ? `<span class="accent-wrap"><span class="accent-bar"></span>${renderTex(prefix, depth + 1)}</span>`
+    ? `<span class="accent-wrap${hasCapPrincipal(prefix) ? ' cap' : ''}"><span class="accent-bar"></span>${renderTex(prefix, depth + 1)}</span>`
     : renderTex(prefix, depth + 1);
 
   const core = `
@@ -91,7 +95,7 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
       <span class="script ul" part="ul">${renderTex(ul, depth + 1)}</span>
       <span class="script ll" part="ll">${renderTex(ll, depth + 1)}</span>
       <span class="principal" part="principal">
-        <span class="accent-wrap">${accentHtml}${principal}</span>
+        <span class="accent-wrap${hasCapPrincipal(principal) ? ' cap' : ''}">${accentHtml}${principal}</span>
       </span>
       <span class="script ur" part="ur">${renderTex(ur, depth + 1)}</span>
       <span class="script lr" part="lr">${renderTex(lr, depth + 1)}</span>
@@ -352,7 +356,7 @@ export function renderTex(input, depth = 0) {
       if (urOpt) i = urOpt.nextPos;
 
       let secondHtml = spec.second;
-      if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${spec.second}</span>`;
+      if (accent === 'bar') secondHtml = `<span class="accent-wrap${hasCapPrincipal(spec.second) ? ' cap' : ''}"><span class="accent-bar"></span>${spec.second}</span>`;
       if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-due" aria-hidden="true"></span>${spec.second}</span>`;
 
       const twoLetHtml = `<span class="twolet">(${spec.first}<span class="twolet-second">${secondHtml}</span>)</span>`;

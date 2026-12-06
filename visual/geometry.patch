@@ -1,0 +1,101 @@
+diff --git a/src/parser.js b/src/parser.js
+index af9fe1b..1ad77e2 100644
+--- a/src/parser.js
++++ b/src/parser.js
+@@ -63,12 +63,13 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur =
+   else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
+   else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
+ 
++  const cap = /^[A-Z]/.test(principal.replace(/<[^>]*>/g, '').trim());
+   const core = `
+     <span class="grid" part="grid">
+       <span class="script ul" part="ul">${renderTex(ul)}</span>
+       <span class="script ll" part="ll">${renderTex(ll)}</span>
+       <span class="principal" part="principal">
+-        <span class="accent-wrap">${accentHtml}${principal}</span>
++        <span class="accent-wrap${cap ? ' cap' : ''}">${accentHtml}${principal}</span>
+       </span>
+       <span class="script ur" part="ur">${renderTex(ur)}</span>
+       <span class="script lr" part="lr">${renderTex(lr)}</span>
+diff --git a/src/styles.js b/src/styles.js
+index 9c64e07..3a44f87 100644
+--- a/src/styles.js
++++ b/src/styles.js
+@@ -8,7 +8,10 @@ sheet.replaceSync(`
+     font-size: inherit;
+     line-height: 1;
+     white-space: nowrap;
+-    --act-script-scale: 0.68;
++    --act-script-scale: 0.7;
++    --act-sub-shift: 0.2em;
++    --act-sup-shift: 0.42em;
++    --act-acc-gap: 0.1em;
+     --act-script-gap: 0.04em;
+     --act-row-offset: 0.36em;
+     --act-stroke: max(1px, 0.065em);
+@@ -19,26 +22,28 @@ sheet.replaceSync(`
+   .grid {
+     display: inline-grid;
+     grid-template-columns: auto auto auto;
+-    grid-template-rows: var(--act-row-offset) auto var(--act-row-offset);
++    grid-template-rows: auto;
+     align-items: baseline;
+   }
+ 
+   .principal {
+     grid-column: 2;
+-    grid-row: 1 / 4;
++    grid-row: 1;
+     align-self: baseline;
+     padding: 0 var(--act-script-gap);
+   }
+ 
+   .script {
+-    font-size: var(--act-script-scale);
++    font-size: calc(var(--act-script-scale) * 1em);
+     line-height: 1;
++    align-self: baseline;
++    position: relative;
+   }
+ 
+-  .ul { grid-column: 1; grid-row: 1; text-align: right; align-self: end; }
+-  .ll { grid-column: 1; grid-row: 3; text-align: right; align-self: start; }
+-  .ur { grid-column: 3; grid-row: 1; text-align: left;  align-self: end; }
+-  .lr { grid-column: 3; grid-row: 3; text-align: left;  align-self: start; }
++  .ul { grid-column: 1; grid-row: 1; text-align: right; top: calc(-1 * var(--act-sup-shift) / var(--act-script-scale)); }
++  .ll { grid-column: 1; grid-row: 1; text-align: right; top: calc(var(--act-sub-shift) / var(--act-script-scale)); }
++  .ur { grid-column: 3; grid-row: 1; text-align: left; top: calc(-1 * var(--act-sup-shift) / var(--act-script-scale)); }
++  .lr { grid-column: 3; grid-row: 1; text-align: left; top: calc(var(--act-sub-shift) / var(--act-script-scale)); }
+ 
+   /* Extended \actsymb prefix for \premium, \reserve, \paidup */
+   .prefix-wrap {
+@@ -108,7 +113,7 @@ sheet.replaceSync(`
+     position: absolute;
+     left: 50%;
+     transform: translateX(-50%);
+-    bottom: 0.72em;
++    bottom: var(--act-dots-bottom, 0.2em);
+     font-size: 0.85em;
+     line-height: 1;
+     pointer-events: none;
+@@ -117,16 +122,18 @@ sheet.replaceSync(`
+     position: absolute;
+     left: 50%;
+     transform: translateX(-50%);
+-    bottom: 0.74em;
++    bottom: 0.35em;
+     font-size: 0.78em;
+     line-height: 1;
+     pointer-events: none;
+   }
++  .cap > .accent-bar { bottom: 0.935em; }
++  .cap > .accent-mark, .cap > .accent-ring { margin-bottom: 0.18em; }
+   .accent-bar {
+     position: absolute;
+     left: 0.02em;
+     right: 0.02em;
+-    bottom: 0.78em;
++    bottom: 0.785em;
+     border-top: var(--act-stroke) solid currentColor;
+     pointer-events: none;
+   }

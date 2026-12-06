@@ -399,9 +399,10 @@ Components inherit `font-size` and `color`. The default font is the bundled Arim
 
 | CSS Variable | Default | Description |
 | :--- | :--- | :--- |
-| `--act-script-scale` | `0.68` | Font size multiplier for corner scripts (`ul`, `ll`, `ur`, `lr`). |
+| `--act-script-scale` | `0.7` | Font size multiplier for corner scripts (`ul`, `ll`, `ur`, `lr`). |
 | `--act-script-gap` | `0.04em` | Horizontal padding between the principal symbol and corner scripts. |
-| `--act-row-offset` | `0.36em` | Controls the vertical displacement of corner scripts relative to the main-letter baseline. |
+| `--act-sub-shift` | `0.2em` | Lower script baseline displacement. |
+| `--act-sup-shift` | `0.42em` | Upper script baseline displacement. |
 | `--act-stroke` | `max(1px, 0.065em)` | Line thickness for actuarial angles, roofs, overlines, and continuous bars. |
 | `--act-twolet-kern` | `-0.07em` | Horizontal kerning between letters inside `\twoletsymb` (e.g., `(IA)`). |
 

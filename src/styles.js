@@ -7,9 +7,10 @@ const css = `
     font-size: inherit;
     line-height: 1;
     white-space: nowrap;
-    --act-script-scale: 0.68;
+    --act-script-scale: 0.7;
+    --act-sub-shift: 0.2em;
+    --act-sup-shift: 0.42em;
     --act-script-gap: 0.04em;
-    --act-row-offset: 0.36em;
     --act-stroke: max(1px, 0.065em);
     --act-twolet-kern: -0.07em;
   }
@@ -37,13 +38,15 @@ const css = `
   .script {
     font-size: calc(var(--act-script-scale) * 1em);
     line-height: 1;
+    align-self: baseline;
+    position: relative;
   }
 
   /* All cells share the principal's baseline; visual offsets do not move it. */
   .ul, .ll { grid-column: 1; grid-row: 1; text-align: right; }
   .ur, .lr { grid-column: 3; grid-row: 1; text-align: left; }
-  .ul, .ur { transform: translateY(calc(-2.08 * var(--act-row-offset))); }
-  .ll, .lr { transform: translateY(calc(0.667 * var(--act-row-offset))); }
+  .ul, .ur { top: calc(-1 * var(--act-sup-shift) / var(--act-script-scale)); }
+  .ll, .lr { top: calc(var(--act-sub-shift) / var(--act-script-scale)); }
 
   /* Extended \actsymb prefix for \premium, \reserve, \paidup */
   .prefix-wrap {
@@ -146,16 +149,18 @@ const css = `
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 0.74em;
+    bottom: 0.35em;
     font-size: 0.78em;
     line-height: 1;
     pointer-events: none;
   }
+  .cap > .accent-bar { bottom: 0.935em; }
+  .cap > .accent-ring { margin-bottom: 0.18em; }
   .accent-bar {
     position: absolute;
     left: 0.02em;
     right: 0.02em;
-    bottom: 0.78em;
+    bottom: 0.785em;
     border-top: var(--act-stroke) solid currentColor;
     pointer-events: none;
   }

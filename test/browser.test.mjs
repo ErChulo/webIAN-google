@@ -202,7 +202,7 @@ test('R1: browser renderTex bars the prefix of \\premium* only', { skip }, async
   });
   assert.equal((out.star.match(/accent-bar/g) || []).length, 1);
   assert.match(out.star,
-    /<span class="prefix-wrap"><span class="prefix-char"><span class="accent-wrap"><span class="accent-bar">/);
+    /<span class="prefix-wrap"><span class="prefix-char"><span class="accent-wrap cap"><span class="accent-bar">/);
   const grid = out.star.split('<span class="grid"')[1] || '';
   assert.ok(!grid.includes('accent-bar'), 'no bar on the inner benefit');
   assert.equal((out.plain.match(/accent-bar/g) || []).length, 0, 'no star, no bar');
@@ -433,7 +433,7 @@ test('notation: inline baselines, scaled statuses, due dots and precedence', { s
     const main = symbols[0].principalBaseline;
     for (const s of symbols) {
       assert.ok(Math.abs(s.principalBaseline - main) < 0.5, `${label}: main baselines ${JSON.stringify(s)}`);
-      assert.ok(s.statusSize < size && Math.abs(s.statusSize - size * 0.68) < 0.1, `${label}: script scale`);
+      assert.ok(s.statusSize < size && Math.abs(s.statusSize - size * 0.7) < 0.1, `${label}: script scale`);
       assert.ok(Math.abs(s.statusSize - s.angleSize) < 0.1, `${label}: duration not scaled twice`);
       assert.ok(s.statusBaseline - s.principalBaseline > size * 0.05 && s.statusBaseline - s.principalBaseline < size * 0.3, `${label}: status baseline ${JSON.stringify(s)}`);
       assert.ok(Math.abs(s.angleBaseline - s.statusBaseline) < 1, `${label}: angle baseline`);
