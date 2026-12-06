@@ -59,15 +59,12 @@ body {
 }
 
 .brand-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 1.7rem;
-  height: 1.7rem;
-  border-radius: 0.45rem;
-  background: var(--pico-primary);
-  color: var(--pico-background-color);
-  font-weight: 700;
-  font-size: 0.95rem;
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .brand-name {
@@ -677,6 +674,11 @@ button.sm {
 
   .brand-name {
     display: none;
+  }
+
+  .brand-mark {
+    width: 1.7rem;
+    height: 1.7rem;
   }
 
   .tab {

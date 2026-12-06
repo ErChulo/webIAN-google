@@ -32,6 +32,8 @@ const MIME = {
   '.md': 'text/markdown; charset=utf-8',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
   '.ico': 'image/x-icon',
 };
 
@@ -538,5 +540,29 @@ test('R8 step 0: failed font loads release the fallback instead of hiding text',
     rendered: !!el.shadowRoot.querySelector('.grid'),
   }));
   assert.deepEqual(visible, { visibility: 'visible', rendered: true });
+  await context.close();
+});
+
+
+test('demo uses the coqui logo and icons across themes and sizes', { skip: !RUN }, async () => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 800 } });
+  const page = await context.newPage();
+  await page.goto(base + '/index.html');
+  const mark = page.locator('.brand-mark');
+  await mark.waitFor({ state: 'visible' });
+  assert.equal(await mark.getAttribute('src'), './assets/coqui-logo.jpg');
+  assert.equal(await mark.getAttribute('alt'), '');
+  assert.equal(await mark.evaluate(img => img.complete && img.naturalWidth > 0), true);
+  assert.equal(await page.locator('.brand').getAttribute('href'), './index.html');
+  for (const [selector, size] of [['link[rel="icon"]', 32], ['link[rel="apple-touch-icon"]', 180]]) {
+    const url = await page.locator(selector).getAttribute('href');
+    const response = await page.request.get(new URL(url, base).href);
+    assert.equal(response.status(), 200);
+    assert.match(response.headers()['content-type'], /^image\/png/);
+    assert.equal(await page.locator(selector).getAttribute('sizes'), `${size}x${size}`);
+  }
+  await page.locator('#theme-toggle').click();
+  assert.equal(await mark.isVisible(), true);
+  assert.ok((await mark.boundingBox()).width > 0);
   await context.close();
 });
