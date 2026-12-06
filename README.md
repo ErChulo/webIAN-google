@@ -1,5 +1,9 @@
 # actuarial-symbols
 
+> **Work in progress:** embedded Arimo and Cousine font support is being added,
+> but glyph geometry has not yet been calibrated against an independent
+> reference. The font warnings and full visual-fidelity tests are not complete.
+
 A zero-dependency Web Components library that implements the macros listed below from **`actuarialsymbol.dtx`** and **`actuarialangle.sty`** for sans-serif and monospace web fonts. Macro-by-macro status against the dtx is tracked in [COVERAGE.md](./COVERAGE.md).
 
 Designed for direct CDN delivery via ESM or `<script>` tags—no server calls, no MathJax/KaTeX overhead, and native font inheritance.

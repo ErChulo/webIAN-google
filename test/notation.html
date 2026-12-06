@@ -18,9 +18,10 @@
     row.style.cssText = `font-family:${font};font-size:${size}px`;
     row.append('Text ');
     for (const sample of samples) {
-      const el = document.createElement('act-math'); el.textContent = sample; row.append(el);
+      const el = document.createElement('act-math'); if (font === 'monospace') el.setAttribute('mono', ''); el.textContent = sample; row.append(el);
     }
     const api = document.createElement('act-annuity');
+    if (font === 'monospace') api.setAttribute('mono', '');
     api.setAttribute('x', 'x'); api.setAttribute('n', 'n'); api.setAttribute('due', ''); row.append(api, ' text');
     document.querySelector('#fixture').append(row);
   }

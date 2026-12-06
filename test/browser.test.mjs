@@ -477,3 +477,66 @@ test('notation: playground renders the built bundle for each requested expressio
   }
   await context.close();
 });
+
+
+test('R8 step 0: shared bundled fonts gate rendering and mono reflects', { skip }, async () => {
+  const { page, context } = await openPage('/test/notation.html', { initScript: () => {
+    const NativeFontFace = window.FontFace;
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    window.releaseFonts = release;
+    window.fontCreations = 0;
+    window.fontErrors = [];
+    window.FontFace = function (...args) {
+      window.fontCreations++;
+      const face = new NativeFontFace(...args);
+      const original = face.load.bind(face);
+      face.load = () => gate.then(original).catch(err => { window.fontErrors.push(String(err)); throw err; });
+      return face;
+    };
+  }});
+  const pending = await page.locator('act-math').first().evaluate(el => ({
+    visibility: getComputedStyle(el).visibility,
+    ready: el.hasAttribute('data-font-ready'),
+    children: el.shadowRoot.childNodes.length,
+  }));
+  assert.deepEqual(pending, { visibility: 'hidden', ready: false, children: 0 });
+  await page.evaluate(() => window.releaseFonts());
+  await page.waitForFunction(() => [...document.querySelectorAll('act-math, act-annuity')]
+    .every(el => el.hasAttribute('data-font-ready')));
+  const info = await page.evaluate(() => {
+    const sans = document.querySelector('.row[data-font="sans-serif"] act-math');
+    const mono = document.querySelector('.row[data-font="monospace"] act-math');
+    const styles = [getComputedStyle(sans).fontFamily, getComputedStyle(mono).fontFamily];
+    const faces = [...document.fonts].map(f => [f.family.replace(/^"|"$/g, ''), f.status]);
+    const before = mono.mono;
+    mono.mono = false;
+    const off = !mono.hasAttribute('mono');
+    mono.mono = true;
+    const on = mono.hasAttribute('mono');
+    return { styles, faces, before, off, on, fontErrors: window.fontErrors, count: window.fontCreations,
+      visible: getComputedStyle(sans).visibility, content: sans.shadowRoot.textContent };
+  });
+  assert.match(info.styles[0], /^"?Act Sans"?/);
+  assert.match(info.styles[1], /^"?Act Mono"?/);
+  assert.deepEqual(info.faces.sort(), [['Act Mono', 'loaded'], ['Act Sans', 'loaded']], JSON.stringify(info));
+  assert.equal(info.count, 2, 'faces created once for all elements');
+  assert.ok(info.before && info.off && info.on);
+  assert.equal(info.visible, 'visible');
+  assert.ok(info.content.includes('x'));
+  await context.close();
+});
+
+test('R8 step 0: failed font loads release the fallback instead of hiding text', { skip }, async () => {
+  const { page, context } = await openPage('/test/notation.html', { initScript: () => {
+    window.FontFace = class { load() { return Promise.reject(new Error('blocked')); } };
+  }});
+  await page.waitForFunction(() => [...document.querySelectorAll('act-math, act-annuity')]
+    .every(el => el.hasAttribute('data-font-ready')));
+  const visible = await page.locator('act-math').first().evaluate(el => ({
+    visibility: getComputedStyle(el).visibility,
+    rendered: !!el.shadowRoot.querySelector('.grid'),
+  }));
+  assert.deepEqual(visible, { visibility: 'visible', rendered: true });
+  await context.close();
+});

@@ -17,6 +17,8 @@
   },
   "files": [
     "dist",
+    "dist/fonts/LICENSE-Arimo.txt",
+    "dist/fonts/LICENSE-Cousine.txt",
     "src",
     "index.d.ts"
   ],

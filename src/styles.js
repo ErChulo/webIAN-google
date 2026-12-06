@@ -3,7 +3,7 @@ const css = `
     display: inline-flex;
     align-items: baseline;
     vertical-align: baseline;
-    font-family: inherit;
+    font-family: var(--act-font, 'Act Sans', Arimo, Arial, Helvetica, sans-serif);
     font-size: inherit;
     line-height: 1;
     white-space: nowrap;
@@ -13,6 +13,11 @@ const css = `
     --act-stroke: max(1px, 0.065em);
     --act-twolet-kern: -0.07em;
   }
+
+  :host([mono]) {
+    font-family: var(--act-font, 'Act Mono', Cousine, 'Courier New', monospace);
+  }
+  :host(:not([data-font-ready])) { visibility: hidden; }
 
   /* 4-corner script grid (\actsymb) */
   .grid {

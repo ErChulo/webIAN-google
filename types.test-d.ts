@@ -67,6 +67,10 @@ const math: ActMath = document.createElement('act-math');
 const angl: ActAngl = document.createElement('act-angl');
 const roof: ActRoof = document.createElement('act-roof');
 
+math.mono = true; angl.mono = false; roof.mono = true; symb.mono = true;
+// @ts-expect-error — mono is boolean
+math.mono = 'yes';
+
 const tex: string = renderTex('\\Ax{x:\\angln}');
 // @ts-expect-error — renderTex returns a string
 const notTex: number = renderTex('x');

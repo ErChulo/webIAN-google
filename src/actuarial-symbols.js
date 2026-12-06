@@ -1,5 +1,6 @@
 import { getSheet } from './styles.js';
 import { escapeHtml, renderTex } from './parser.js';
+import { loadFonts, fontsSettled } from './fonts.js';
 
 // R7.5: import-safe on Node/SSR — no HTMLElement outside the browser.
 const Base = typeof HTMLElement === 'undefined' ? class {} : HTMLElement;
@@ -13,8 +14,19 @@ class BaseActuarialElement extends Base {
       if (sheet) root.adoptedStyleSheets = [sheet];
     }
   }
-  connectedCallback() { this.render(); }
-  attributeChangedCallback() { this.render(); }
+  static get observedAttributes() { return ['mono']; }
+  connectedCallback() {
+    const ready = () => {
+      if (!this.isConnected) return;
+      this.render();
+      this.setAttribute('data-font-ready', '');
+    };
+    if (fontsSettled()) ready();
+    else loadFonts().then(ready);
+  }
+  attributeChangedCallback() {
+    if (this.hasAttribute('data-font-ready')) this.render();
+  }
 }
 
 // Two small helpers for Web IDL-style attribute-reflecting properties.
@@ -77,7 +89,7 @@ export class ActRoof extends BaseActuarialElement {
  * <act-preced pos="top|bottom" num="1">x</act-preced>
  */
 export class ActPreced extends BaseActuarialElement {
-  static get observedAttributes() { return ['pos', 'num']; }
+  static get observedAttributes() { return ['pos', 'num', 'mono']; }
   render() {
     const pos = this.getAttribute('pos') || 'top';
     const num = escapeHtml(this.getAttribute('num') || '');
@@ -92,7 +104,7 @@ export class ActPreced extends BaseActuarialElement {
  * <act-twolet first="I" second="A" accent="bar|due"></act-twolet>
  */
 export class ActTwoLet extends BaseActuarialElement {
-  static get observedAttributes() { return ['first', 'second', 'accent']; }
+  static get observedAttributes() { return ['first', 'second', 'accent', 'mono']; }
   render() {
     const first = escapeHtml(this.getAttribute('first') || 'I');
     const second = escapeHtml(this.getAttribute('second') || 'A');
@@ -109,7 +121,7 @@ export class ActTwoLet extends BaseActuarialElement {
  */
 export class ActSymb extends BaseActuarialElement {
   static get observedAttributes() {
-    return ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix'];
+    return ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix', 'mono'];
   }
   getConfig() {
     return {
@@ -155,7 +167,7 @@ export class ActSymb extends BaseActuarialElement {
  */
 export class ActShorthand extends ActSymb {
   static get observedAttributes() {
-    return ['x', 'n', 't', 'm', 'top', 'ur', 'due', 'continuous', 'paidup', 'ring', 'prefix'];
+    return ['x', 'n', 't', 'm', 'top', 'ur', 'due', 'continuous', 'paidup', 'ring', 'prefix', 'mono'];
   }
   getConfig() {
     const principalChar = this.constructor.principalChar || '';
@@ -188,6 +200,7 @@ export class ActShorthand extends ActSymb {
 }
 
 // Apply the attribute-reflecting properties declared in index.d.ts.
+defineBooleanProps(BaseActuarialElement.prototype, ['mono']);
 defineStringProps(ActSymb.prototype, ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix']);
 defineStringProps(ActPreced.prototype, ['pos', 'num']);
 defineStringProps(ActTwoLet.prototype, ['first', 'second', 'accent']);
@@ -206,11 +219,11 @@ function createShorthand(principalChar, defaultAccent = '') {
  */
 export class ActMath extends BaseActuarialElement {
   connectedCallback() {
-    this.render();
+    super.connectedCallback();
     if (!this._observer) {
-      this._observer = new MutationObserver(() => this.render());
-      this._observer.observe(this, { childList: true, characterData: true, subtree: true });
+      this._observer = new MutationObserver(() => { if (this.hasAttribute('data-font-ready')) this.render(); });
     }
+    this._observer.observe(this, { childList: true, characterData: true, subtree: true });
   }
   disconnectedCallback() {
     this._observer?.disconnect();
