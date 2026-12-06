@@ -1,6 +1,6 @@
 # actuarial-symbols
 
-A zero-dependency, pixel-perfect Web Components library implementing the complete **`actuarialsymbol.dtx`** and **`actuarialangle.sty`** LaTeX specification for sans-serif and monospace web fonts.
+A zero-dependency Web Components library that implements the macros listed below from **`actuarialsymbol.dtx`** and **`actuarialangle.sty`** for sans-serif and monospace web fonts. Macro-by-macro status against the dtx is tracked in [COVERAGE.md](./COVERAGE.md).
 
 Designed for direct CDN delivery via ESM or `<script>` tags—no server calls, no MathJax/KaTeX overhead, and native font inheritance.
 
@@ -360,6 +360,15 @@ Accept `[ll][ul]{benefit}[ur]`.
 | `\premium` | `\premium*` (`P̄`) | `P` | Net/gross premium for a given benefit symbol. |
 | `\reserve` | `\reserve*` (`V̄`) | `V` | Benefit reserve for a given benefit symbol. |
 | `\paidup` | `\paidup*` (`W̄`) | `W` | Paid-up insurance benefit for a given benefit symbol. |
+
+---
+
+## Limitations
+
+This library is a structural re-implementation of the macro set documented in
+`actuarialsymbol.dtx`; it does not reproduce LaTeX's exact box metrics. The
+macro-by-macro status (supported / partial / missing, with mismatches listed
+explicitly) lives in [COVERAGE.md](./COVERAGE.md).
 
 ---
 

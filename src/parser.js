@@ -187,6 +187,9 @@ export function renderTex(input) {
 
     // 5. Precedence numbers: \nthtop[len]{num}{status}, \nthbottom[len]{num}{status}
     if (cmd === 'nthtop' || cmd === 'nthbottom') {
+      // dtx: the star selects the variable-skip spacing variant — spacing
+      // only. Consume it so no literal '*' leaks into the output.
+      i = readStars(input, i).nextPos;
       const lenOpt = readBracket(input, i);
       if (lenOpt) i = lenOpt.nextPos;
       const numArg = readBrace(input, i);
@@ -205,6 +208,8 @@ export function renderTex(input) {
     const ordMap = { first: '1', second: '2', third: '3' };
     const ordMatch = cmd.match(/^(first|second|third)(top|bottom)$/);
     if (ordMatch) {
+      // dtx: \firsttop* etc. select the variable-skip spacing variant.
+      i = readStars(input, i).nextPos;
       const stArg = readBrace(input, i);
       if (stArg) i = stArg.nextPos;
       const numHtml = `<span class="preced-num">${ordMap[ordMatch[1]]}</span>`;
