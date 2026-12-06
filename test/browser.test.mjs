@@ -266,8 +266,15 @@ test('R2: property accessors change shadow text; due toggles the diaeresis', { s
 async function measureTheme(page) {
   return page.evaluate(() => {
     const parse = (str) => {
+      if (!str || str === 'transparent') return null;
       const nums = (str.match(/[\d.]+/g) || []).map(Number);
-      return nums.length >= 3 ? nums : null;
+      if (nums.length < 3) return null;
+      // color(srgb r g b / a) — components are 0..1 floats.
+      if (str.startsWith('color(')) {
+        const [r, g, b, a = 1] = nums;
+        return [r * 255, g * 255, b * 255, a];
+      }
+      return nums;
     };
     const lum = ([r, g, b]) => {
       const f = (c) => {
@@ -293,8 +300,8 @@ async function measureTheme(page) {
           if (c.length < 4 || c[3] === 1) break;
         }
       }
-      let out = parse(getComputedStyle(document.documentElement).backgroundColor)
-        || [255, 255, 255];
+      let out = parse(getComputedStyle(document.documentElement).backgroundColor);
+      if (!out || (out.length > 3 && out[3] === 0)) out = [255, 255, 255];
       for (let i = stack.length - 1; i >= 0; i -= 1) out = blend(stack[i], out);
       return out;
     };

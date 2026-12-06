@@ -18,7 +18,13 @@ const themeToggle = $('theme-toggle');
 
 function setTheme(theme, persist = false) {
   document.documentElement.dataset.theme = theme;
-  if (persist) localStorage.setItem('theme', theme);
+  if (persist) {
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      /* storage blocked or full — theme still applies for this session */
+    }
+  }
   themeToggle.innerHTML = theme === 'dark' ? SUN_SVG : MOON_SVG;
   themeToggle.setAttribute(
     'aria-label',
@@ -332,6 +338,7 @@ function openWidget(opener) {
   widgetOpener = opener || $('btn-widget');
   widget.classList.add('open');
   widget.setAttribute('aria-hidden', 'false');
+  widget.inert = false;
   widgetBackdrop.hidden = false;
   requestAnimationFrame(() => widgetBackdrop.classList.add('open'));
   $('btn-widget').setAttribute('aria-expanded', 'true');
@@ -341,6 +348,7 @@ function openWidget(opener) {
 function closeWidget() {
   widget.classList.remove('open');
   widget.setAttribute('aria-hidden', 'true');
+  widget.inert = true;
   widgetBackdrop.classList.remove('open');
   setTimeout(() => {
     widgetBackdrop.hidden = true;
