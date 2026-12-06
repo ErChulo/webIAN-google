@@ -10,6 +10,44 @@ class BaseActuarialElement extends HTMLElement {
   attributeChangedCallback() { this.render(); }
 }
 
+// Two small helpers for Web IDL-style attribute-reflecting properties.
+// They must mirror the declarations in index.d.ts exactly.
+
+/** String property: reads the attribute (or ''), writes set the attribute,
+ *  and `''` / null / undefined remove it. */
+function defineStringProps(proto, names) {
+  for (const name of names) {
+    Object.defineProperty(proto, name, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        return this.getAttribute(name) ?? '';
+      },
+      set(value) {
+        if (value === '' || value == null) this.removeAttribute(name);
+        else this.setAttribute(name, String(value));
+      },
+    });
+  }
+}
+
+/** Boolean property: reads via hasAttribute, writes toggle the attribute. */
+function defineBooleanProps(proto, names) {
+  for (const name of names) {
+    Object.defineProperty(proto, name, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        return this.hasAttribute(name);
+      },
+      set(value) {
+        if (value) this.setAttribute(name, '');
+        else this.removeAttribute(name);
+      },
+    });
+  }
+}
+
 /**
  * <act-angl>n</act-angl>
  */
@@ -141,6 +179,13 @@ export class ActShorthand extends ActSymb {
     };
   }
 }
+
+// Apply the attribute-reflecting properties declared in index.d.ts.
+defineStringProps(ActSymb.prototype, ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix']);
+defineStringProps(ActPreced.prototype, ['pos', 'num']);
+defineStringProps(ActTwoLet.prototype, ['first', 'second', 'accent']);
+defineStringProps(ActShorthand.prototype, ['x', 'n', 't', 'm', 'top']);
+defineBooleanProps(ActShorthand.prototype, ['due', 'continuous', 'paidup', 'ring']);
 
 function createShorthand(principalChar, defaultAccent = '') {
   return class extends ActShorthand {

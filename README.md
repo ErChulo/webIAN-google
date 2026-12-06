@@ -130,6 +130,24 @@ Copy-paste recipes for everyday actuarial work. Each block is a complete payload
 
 ## Custom Elements & Attributes
 
+### JavaScript properties
+
+Every attribute has a matching reflected property (declared in `index.d.ts`).
+Setting a property updates the attribute and re-renders through the same
+reactive pipeline as markup changes:
+
+```html
+<script type="module">
+  import 'actuarial-symbols';
+  const ann = document.createElement('act-annuity');
+  ann.x = 'x';
+  ann.n = 'n';
+  ann.due = true;          // boolean properties toggle their attribute
+  console.log(ann.due);    // true
+  document.body.append(ann);
+</script>
+```
+
 ### `<act-math>`
 
 Compiles any `actuarialsymbol` or `actuarialangle` LaTeX macro string on the client side. Automatically re-renders via `MutationObserver` when its text content changes dynamically.

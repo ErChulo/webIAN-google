@@ -30,8 +30,6 @@ export class ActShorthand extends ActSymb {
   t: string;
   m: string;
   top: string;
-  ur: string;
-  prefix: string;
   due: boolean;
   continuous: boolean;
   paidup: boolean;
