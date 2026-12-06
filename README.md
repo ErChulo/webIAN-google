@@ -1,6 +1,6 @@
 # actuarial-symbols
 
-A zero-dependency, pixel-perfect Web Components library implementing the complete **`actuarialsymbol.dtx`** and **`actuarialangle.sty`** LaTeX specification for sans-serif and monospace web fonts.
+A zero-dependency Web Components library that implements the macros listed below from **`actuarialsymbol.dtx`** and **`actuarialangle.sty`** for sans-serif and monospace web fonts. Macro-by-macro status against the dtx is tracked in [COVERAGE.md](./COVERAGE.md).
 
 Designed for direct CDN delivery via ESM or `<script>` tags—no server calls, no MathJax/KaTeX overhead, and native font inheritance.
 
@@ -54,6 +54,8 @@ npm install actuarial-symbols
 ```javascript
 import 'actuarial-symbols';
 ```
+
+Release candidates are tagged `vX.Y.Z-rc.N`, published to the npm `rc` tag, and available on the CDN with the same pattern: `https://cdn.jsdelivr.net/gh/ErChulo/webIAN-google@vX.Y.Z-rc.N/dist/actuarial-symbols.esm.js`.
 
 ---
 
@@ -129,6 +131,24 @@ Copy-paste recipes for everyday actuarial work. Each block is a complete payload
 ---
 
 ## Custom Elements & Attributes
+
+### JavaScript properties
+
+Every attribute has a matching reflected property (declared in `index.d.ts`).
+Setting a property updates the attribute and re-renders through the same
+reactive pipeline as markup changes:
+
+```html
+<script type="module">
+  import 'actuarial-symbols';
+  const ann = document.createElement('act-annuity');
+  ann.x = 'x';
+  ann.n = 'n';
+  ann.due = true;          // boolean properties toggle their attribute
+  console.log(ann.due);    // true
+  document.body.append(ann);
+</script>
+```
 
 ### `<act-math>`
 
@@ -340,6 +360,22 @@ Accept `[ll][ul]{benefit}[ur]`.
 | `\premium` | `\premium*` (`P̄`) | `P` | Net/gross premium for a given benefit symbol. |
 | `\reserve` | `\reserve*` (`V̄`) | `V` | Benefit reserve for a given benefit symbol. |
 | `\paidup` | `\paidup*` (`W̄`) | `W` | Paid-up insurance benefit for a given benefit symbol. |
+
+---
+
+## Limitations
+
+This library is a structural re-implementation of the macro set documented in
+`actuarialsymbol.dtx`; it does not reproduce LaTeX's exact box metrics. The
+macro-by-macro status (supported / partial / missing, with mismatches listed
+explicitly) lives in [COVERAGE.md](./COVERAGE.md).
+
+- The optional `[kern]` argument of `\twoletsymb` and `[len]` of
+  `\nthtop`/`\nthbottom` are parsed but **ignored** — no TeX length
+  arithmetic (the default `\twoletkern = 0.1em` is not reproduced).
+- `_` (subscript) and `^` (superscript) are **not supported**; express
+  scripts through macro arguments (the corner positions of
+  `\actsymb`/`<act-symb>`) instead.
 
 ---
 

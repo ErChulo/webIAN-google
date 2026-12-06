@@ -1,13 +1,58 @@
-import { sheet } from './styles.js';
+import { getSheet } from './styles.js';
 import { escapeHtml, renderTex } from './parser.js';
 
-class BaseActuarialElement extends HTMLElement {
+// R7.5: import-safe on Node/SSR — no HTMLElement outside the browser.
+const Base = typeof HTMLElement === 'undefined' ? class {} : HTMLElement;
+
+class BaseActuarialElement extends Base {
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [sheet];
+    if (typeof this.attachShadow === 'function') {
+      const root = this.attachShadow({ mode: 'open' });
+      const sheet = getSheet();
+      if (sheet) root.adoptedStyleSheets = [sheet];
+    }
   }
   connectedCallback() { this.render(); }
   attributeChangedCallback() { this.render(); }
+}
+
+// Two small helpers for Web IDL-style attribute-reflecting properties.
+// They must mirror the declarations in index.d.ts exactly.
+
+/** String property: reads the attribute (or ''), writes set the attribute,
+ *  and `''` / null / undefined remove it. */
+function defineStringProps(proto, names) {
+  for (const name of names) {
+    Object.defineProperty(proto, name, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        return this.getAttribute(name) ?? '';
+      },
+      set(value) {
+        if (value === '' || value == null) this.removeAttribute(name);
+        else this.setAttribute(name, String(value));
+      },
+    });
+  }
+}
+
+/** Boolean property: reads via hasAttribute, writes toggle the attribute. */
+function defineBooleanProps(proto, names) {
+  for (const name of names) {
+    Object.defineProperty(proto, name, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        return this.hasAttribute(name);
+      },
+      set(value) {
+        if (value) this.setAttribute(name, '');
+        else this.removeAttribute(name);
+      },
+    });
+  }
 }
 
 /**
@@ -142,6 +187,13 @@ export class ActShorthand extends ActSymb {
   }
 }
 
+// Apply the attribute-reflecting properties declared in index.d.ts.
+defineStringProps(ActSymb.prototype, ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix']);
+defineStringProps(ActPreced.prototype, ['pos', 'num']);
+defineStringProps(ActTwoLet.prototype, ['first', 'second', 'accent']);
+defineStringProps(ActShorthand.prototype, ['x', 'n', 't', 'm', 'top']);
+defineBooleanProps(ActShorthand.prototype, ['due', 'continuous', 'paidup', 'ring']);
+
 function createShorthand(principalChar, defaultAccent = '') {
   return class extends ActShorthand {
     static get principalChar() { return principalChar; }
@@ -150,7 +202,7 @@ function createShorthand(principalChar, defaultAccent = '') {
 }
 
 /**
- * <act-math>\Ax*{x:\angln} + \premium[t]{A_{x:\angln}}</act-math>
+ * <act-math>\Ax*{x:\angln} + \premium[t]{\Ax{x:\angln}}</act-math>
  */
 export class ActMath extends BaseActuarialElement {
   connectedCallback() {
@@ -187,9 +239,12 @@ const registry = {
   'act-math': ActMath
 };
 
-for (const [tag, ctor] of Object.entries(registry)) {
-  if (!customElements.get(tag)) {
-    customElements.define(tag, ctor);
+// R7.5: skip registration when there is no DOM (Node/SSR import).
+if (typeof customElements !== 'undefined') {
+  for (const [tag, ctor] of Object.entries(registry)) {
+    if (!customElements.get(tag)) {
+      customElements.define(tag, ctor);
+    }
   }
 }
 

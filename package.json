@@ -1,9 +1,9 @@
 {
   "name": "actuarial-symbols",
-  "version": "1.1.0",
-  "description": "Complete zero-dependency Web Components implementation of actuarialsymbol.dtx and actuarialangle.sty for sans-serif and monospace web fonts.",
+  "version": "1.1.1-rc.1",
+  "description": "Zero-dependency Web Components library that implements the macros listed below from actuarialsymbol.dtx and actuarialangle.sty for sans-serif and monospace web fonts.",
   "type": "module",
-  "main": "./dist/actuarial-symbols.min.js",
+  "main": "./dist/actuarial-symbols.esm.js",
   "module": "./dist/actuarial-symbols.esm.js",
   "types": "./index.d.ts",
   "jsdelivr": "./dist/actuarial-symbols.min.js",
@@ -22,7 +22,11 @@
   ],
   "scripts": {
     "build": "node build.mjs",
-    "dev": "npx serve ."
+    "dev": "npx serve .",
+    "test": "node --test test/*.test.*",
+    "test:browser": "node test/browser.test.mjs --browser",
+    "typecheck": "tsc --noEmit -p .",
+    "check": "npm run build && git diff --exit-code dist && npm run typecheck && npm test && npm run test:browser"
   },
   "keywords": [
     "actuarial",
@@ -35,6 +39,9 @@
   ],
   "license": "MIT",
   "devDependencies": {
-    "esbuild": "^0.24.0"
+    "@sparticuz/chromium": "^158.0.0",
+    "esbuild": "^0.24.0",
+    "playwright": "^1.65.2",
+    "typescript": "^7.0.2"
   }
 }

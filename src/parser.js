@@ -5,6 +5,15 @@ export function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
+/** Rendering depth cap: past this, the remaining input is escaped into an
+ *  .err span instead of recursing further (keeps pathological nesting from
+ *  blowing the stack or the CPU). */
+const MAX_DEPTH = 100;
+
+function errSpan(content, title) {
+  return `<span class="err" title="${escapeHtml(title)}">${escapeHtml(content)}</span>`;
+}
+
 /**
  * Reads a balanced { ... } argument starting at index `pos`.
  * Returns { value, nextPos } or null if not at '{'.
@@ -14,6 +23,12 @@ function readBrace(str, pos) {
   if (str[pos] !== '{') return null;
   let depth = 0;
   let start = pos + 1;
+  // Fast path: no closing brace anywhere in the remainder — the loop below
+  // could never balance, so return the unclosed argument directly. Keeps
+  // pathological nesting (R7.4's 20k \group{) well under the time limit.
+  if (str.indexOf('}', start) === -1) {
+    return { value: str.slice(start), nextPos: str.length };
+  }
   for (let i = pos; i < str.length; i++) {
     if (str[i] === '{') depth++;
     else if (str[i] === '}') {
@@ -35,6 +50,8 @@ function readBracket(str, pos) {
   if (str[scan] !== '[') return null;
   let depth = 0;
   let start = scan + 1;
+  // Same unclosed fast path as readBrace.
+  if (str.indexOf(']', start) === -1) return null;
   for (let i = scan; i < str.length; i++) {
     if (str[i] === '[') depth++;
     else if (str[i] === ']') {
@@ -56,36 +73,45 @@ function readStars(str, pos) {
   return { stars: '', nextPos: pos };
 }
 
-function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '' }) {
+function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '', prefixAccent = '' }, depth = 0) {
   let accentHtml = '';
   if (accent === 'due') accentHtml = `<span class="accent-mark">&uml;</span>`;
   else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
   else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
   else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
 
+  // prefixAccent === 'bar' draws the overline on the prefix character only
+  // (e.g. P̄ for \premium*), never on the inner benefit.
+  const prefixHtml = prefixAccent === 'bar'
+    ? `<span class="accent-wrap"><span class="accent-bar"></span>${renderTex(prefix, depth + 1)}</span>`
+    : renderTex(prefix, depth + 1);
+
   const core = `
     <span class="grid" part="grid">
-      <span class="script ul" part="ul">${renderTex(ul)}</span>
-      <span class="script ll" part="ll">${renderTex(ll)}</span>
+      <span class="script ul" part="ul">${renderTex(ul, depth + 1)}</span>
+      <span class="script ll" part="ll">${renderTex(ll, depth + 1)}</span>
       <span class="principal" part="principal">
         <span class="accent-wrap">${accentHtml}${principal}</span>
       </span>
-      <span class="script ur" part="ur">${renderTex(ur)}</span>
-      <span class="script lr" part="lr">${renderTex(lr)}</span>
+      <span class="script ur" part="ur">${renderTex(ur, depth + 1)}</span>
+      <span class="script lr" part="lr">${renderTex(lr, depth + 1)}</span>
     </span>
   `;
 
   if (prefix) {
-    return `<span class="prefix-wrap"><span class="prefix-char">${renderTex(prefix)}</span>(${core})</span>`;
+    return `<span class="prefix-wrap"><span class="prefix-char">${prefixHtml}</span>(${core})</span>`;
   }
   return core;
 }
 
 /**
  * Recursively compiles any actuarialsymbol / actuarialangle TeX string to HTML.
+ * `depth` counts brace-argument nesting; past MAX_DEPTH the remaining text is
+ * escaped into an .err span instead of recursing.
  */
-export function renderTex(input) {
+export function renderTex(input, depth = 0) {
   if (!input) return '';
+  if (depth > MAX_DEPTH) return errSpan(input, 'Nesting too deep');
   let out = '';
   let i = 0;
 
@@ -119,7 +145,7 @@ export function renderTex(input) {
       if (opt3) i = opt3.nextPos;
 
       const symArg = readBrace(input, i);
-      const principal = symArg ? renderTex(symArg.value) : '';
+      const principal = symArg ? renderTex(symArg.value, depth + 1) : '';
       if (symArg) i = symArg.nextPos;
 
       const lrArg = readBrace(input, i);
@@ -137,7 +163,7 @@ export function renderTex(input) {
         principal,
         lr,
         ur
-      });
+      }, depth);
       continue;
     }
 
@@ -149,7 +175,7 @@ export function renderTex(input) {
       if (s1) i = s1.nextPos;
       const s2 = readBrace(input, i);
       if (s2) i = s2.nextPos;
-      out += `<span class="twolet">(${renderTex(s1?.value || '')}<span class="twolet-second">${renderTex(s2?.value || '')}</span>)</span>`;
+      out += `<span class="twolet">(${renderTex(s1?.value || '', depth + 1)}<span class="twolet-second">${renderTex(s2?.value || '', depth + 1)}</span>)</span>`;
       continue;
     }
 
@@ -157,7 +183,7 @@ export function renderTex(input) {
     if (cmd === 'angl' || cmd === 'actuarialangle') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
-      out += `<span class="angl">${renderTex(arg?.value || '')}</span>`;
+      out += `<span class="angl">${renderTex(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
     if (cmd === 'angln' || cmd === 'anglr' || cmd === 'anglk') {
@@ -169,26 +195,29 @@ export function renderTex(input) {
     if (cmd === 'overanglebracket' || cmd === 'group') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
-      out += `<span class="roof">${renderTex(arg?.value || '')}</span>`;
+      out += `<span class="roof">${renderTex(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
     if (cmd === 'joint' || cmd === 'overline' || cmd === 'bar') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
-      out += `<span class="overline">${renderTex(arg?.value || '')}</span>`;
+      out += `<span class="overline">${renderTex(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
 
     // 5. Precedence numbers: \nthtop[len]{num}{status}, \nthbottom[len]{num}{status}
     if (cmd === 'nthtop' || cmd === 'nthbottom') {
+      // dtx: the star selects the variable-skip spacing variant — spacing
+      // only. Consume it so no literal '*' leaks into the output.
+      i = readStars(input, i).nextPos;
       const lenOpt = readBracket(input, i);
       if (lenOpt) i = lenOpt.nextPos;
       const numArg = readBrace(input, i);
       if (numArg) i = numArg.nextPos;
       const stArg = readBrace(input, i);
       if (stArg) i = stArg.nextPos;
-      const numHtml = `<span class="preced-num">${renderTex(numArg?.value || '')}</span>`;
-      const stHtml = `<span>${renderTex(stArg?.value || '')}</span>`;
+      const numHtml = `<span class="preced-num">${renderTex(numArg?.value || '', depth + 1)}</span>`;
+      const stHtml = `<span>${renderTex(stArg?.value || '', depth + 1)}</span>`;
       out += cmd === 'nthtop'
         ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
         : `<span class="preced-wrap">${stHtml}${numHtml}</span>`;
@@ -199,10 +228,12 @@ export function renderTex(input) {
     const ordMap = { first: '1', second: '2', third: '3' };
     const ordMatch = cmd.match(/^(first|second|third)(top|bottom)$/);
     if (ordMatch) {
+      // dtx: \firsttop* etc. select the variable-skip spacing variant.
+      i = readStars(input, i).nextPos;
       const stArg = readBrace(input, i);
       if (stArg) i = stArg.nextPos;
       const numHtml = `<span class="preced-num">${ordMap[ordMatch[1]]}</span>`;
-      const stHtml = `<span>${renderTex(stArg?.value || '')}</span>`;
+      const stHtml = `<span>${renderTex(stArg?.value || '', depth + 1)}</span>`;
       out += ordMatch[2] === 'top'
         ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
         : `<span class="preced-wrap">${stHtml}${numHtml}</span>`;
@@ -215,8 +246,8 @@ export function renderTex(input) {
       if (a1) i = a1.nextPos;
       const a2 = readBrace(input, i);
       if (a2) i = a2.nextPos;
-      const x = renderTex(a1?.value || '');
-      const n = renderTex(a2?.value || '');
+      const x = renderTex(a1?.value || '', depth + 1);
+      const n = renderTex(a2?.value || '', depth + 1);
       if (cmd === 'term') out += `<span class="preced-wrap"><span class="preced-num">1</span><span>${x}</span></span>:<span class="angl">${n}</span>`;
       if (cmd === 'pureendow') out += `${x}:<span class="preced-wrap"><span class="preced-num">1</span><span class="angl">${n}</span></span>`;
       if (cmd === 'endow') out += `${x}:<span class="angl">${n}</span>`;
@@ -284,7 +315,7 @@ export function renderTex(input) {
         lr: lrArg?.value || '',
         ur: urOpt?.value || '',
         accent
-      });
+      }, depth);
       continue;
     }
 
@@ -331,7 +362,7 @@ export function renderTex(input) {
         principal: twoLetHtml,
         lr: lrArg?.value || '',
         ur: urOpt?.value || ''
-      });
+      }, depth);
       continue;
     }
 
@@ -353,24 +384,34 @@ export function renderTex(input) {
       const urOpt = readBracket(input, i);
       if (urOpt) i = urOpt.nextPos;
 
+      // \premium* / \reserve* / \paidup* bar the prefix character (P̄, Ṽ, W̄).
+      // The inner benefit keeps its own accent (from e.g. \Ax{x:}); the star
+      // must never add a bar to it.
       out += renderSymbolGrid({
         prefix: prefixChar,
         ll: opt1?.value || '',
         ul: opt2?.value || '',
-        principal: renderTex(symArg?.value || ''),
+        principal: renderTex(symArg?.value || '', depth + 1),
         lr: '',
         ur: urOpt?.value || '',
-        accent
-      });
+        accent: '',
+        prefixAccent: accent
+      }, depth);
       continue;
     }
 
-    // Fallback for unknown macros (e.g., \infty -> ∞)
     if (cmd === 'infty') {
       out += '&infin;';
       continue;
     }
-    out += escapeHtml('\\' + cmd);
+
+    // R7.1: unknown macro — surface it as an .err span (title + raw name)
+    // followed by its rendered argument content, if any.
+    const arg = readBrace(input, i);
+    if (arg) i = arg.nextPos;
+    out += errSpan(`\\${cmd}`, `Unsupported macro \\${cmd}`);
+    if (arg) out += renderTex(arg.value, depth + 1);
+    continue;
   }
 
   return out;

@@ -1,5 +1,4 @@
-export const sheet = new CSSStyleSheet();
-sheet.replaceSync(`
+const css = `
   :host {
     display: inline-flex;
     align-items: baseline;
@@ -130,4 +129,26 @@ sheet.replaceSync(`
     border-top: var(--act-stroke) solid currentColor;
     pointer-events: none;
   }
-`);
+  /* Unsupported macro / nesting overflow — visible, not alarming. */
+  .err {
+    color: #c9504a;
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+  }
+`;
+
+/**
+ * Lazily create the adopted stylesheet the first time a DOM asks for it.
+ * R7.5: must be import-safe on Node/SSR — no top-level CSSStyleSheet.
+ */
+let sheet = null;
+export function getSheet() {
+  if (sheet) return sheet;
+  if (typeof CSSStyleSheet === 'undefined'
+    || typeof CSSStyleSheet.prototype.replaceSync !== 'function') {
+    return null;
+  }
+  sheet = new CSSStyleSheet();
+  sheet.replaceSync(css);
+  return sheet;
+}
