@@ -1,0 +1,143 @@
+{
+ "em_px": 99.62640099626401,
+ "font": "Computer Modern (TeX default math)",
+ "dpi": 600,
+ "cases": {
+  "Ax_x": {
+   "tex": "\\Ax{x}",
+   "width_em": 1.064,
+   "rise_em": 0.7127,
+   "drop_em": 0.1606
+  },
+  "Ax_xn": {
+   "tex": "\\Ax{x:\\angl{n}}",
+   "width_em": 1.8369,
+   "rise_em": 0.7127,
+   "drop_em": 0.3212
+  },
+  "ax_xn": {
+   "tex": "\\ax{x:\\angl{n}}",
+   "width_em": 1.606,
+   "rise_em": 0.4416,
+   "drop_em": 0.3212
+  },
+  "axbar_xn": {
+   "tex": "\\ax*{x:\\angl{n}}",
+   "width_em": 1.606,
+   "rise_em": 0.5822,
+   "drop_em": 0.3212,
+   "accent_h_em": 0.0201,
+   "accent_gap_em": 0.1205
+  },
+  "axdue_xn": {
+   "tex": "\\ax**{x:\\angl{n}}",
+   "width_em": 1.606,
+   "rise_em": 0.6625,
+   "drop_em": 0.3212,
+   "accent_h_em": 0.0903,
+   "accent_gap_em": 0.1305
+  },
+  "axdue_x": {
+   "tex": "\\ax**{x}",
+   "width_em": 0.8331,
+   "rise_em": 0.6625,
+   "drop_em": 0.1606,
+   "accent_h_em": 0.0903,
+   "accent_gap_em": 0.1305
+  },
+  "Axbar_xn": {
+   "tex": "\\Ax*{x:\\angl{n}}",
+   "width_em": 1.8369,
+   "rise_em": 0.8431,
+   "drop_em": 0.3212,
+   "accent_h_em": 0.0201,
+   "accent_gap_em": 0.1104
+  },
+  "sxdue_xn": {
+   "tex": "\\sx**{x:\\angl{n}}",
+   "width_em": 1.5458,
+   "rise_em": 0.6625,
+   "drop_em": 0.3212,
+   "accent_h_em": 0.0903,
+   "accent_gap_em": 0.1305
+  },
+  "aring_x": {
+   "tex": "\\aringx{x}",
+   "width_em": 0.8331,
+   "rise_em": 0.7127,
+   "drop_em": 0.1606,
+   "accent_h_em": 0.1706,
+   "accent_gap_em": 0.1004
+  },
+  "ering_x": {
+   "tex": "\\eringx{x}",
+   "width_em": 0.7629,
+   "rise_em": 0.7127,
+   "drop_em": 0.1606,
+   "accent_h_em": 0.1706,
+   "accent_gap_em": 0.1004
+  },
+  "Ax_term": {
+   "tex": "\\Ax{\\termxn}",
+   "width_em": 1.8369,
+   "rise_em": 0.7629,
+   "drop_em": 0.3212
+  },
+  "Ax_pureendow": {
+   "tex": "\\Ax{\\pureendowxn}",
+   "width_em": 1.8369,
+   "rise_em": 0.9134,
+   "drop_em": 0.3212
+  },
+  "Ax_endow": {
+   "tex": "\\Ax{\\endowxn}",
+   "width_em": 1.8369,
+   "rise_em": 0.7127,
+   "drop_em": 0.3212
+  },
+  "actsymb_tk": {
+   "tex": "\\actsymb[t][k]{A}{x:\\angl{n}}",
+   "width_em": 2.2685,
+   "rise_em": 0.8331,
+   "drop_em": 0.4115
+  },
+  "actsymb_2_xy": {
+   "tex": "\\actsymb[2]{A}{xy}",
+   "width_em": 1.8469,
+   "rise_em": 0.7127,
+   "drop_em": 0.2911
+  },
+  "premium_t": {
+   "tex": "\\premium[t]{\\Ax{\\endowxn}}",
+   "width_em": 3.744,
+   "rise_em": 0.7528,
+   "drop_em": 0.3212
+  },
+  "premiumbar_t": {
+   "tex": "\\premium*[t]{\\Ax{\\endowxn}}",
+   "width_em": 3.744,
+   "rise_em": 0.8431,
+   "drop_em": 0.3212,
+   "accent_h_em": 0.0201,
+   "accent_gap_em": 0.0703
+  },
+  "reserve_t": {
+   "tex": "\\reserve[t]{\\Ax{x}}",
+   "width_em": 2.9912,
+   "rise_em": 0.7528,
+   "drop_em": 0.2509
+  },
+  "paidup_t": {
+   "tex": "\\paidup[t]{\\Ax{x:\\angl{k}}}",
+   "width_em": 3.9949,
+   "rise_em": 0.7528,
+   "drop_em": 0.4316
+  },
+  "qx_t": {
+   "tex": "\\qx[t]{x}",
+   "width_em": 1.074,
+   "rise_em": 0.4416,
+   "drop_em": 0.1907
+  }
+ }
+}

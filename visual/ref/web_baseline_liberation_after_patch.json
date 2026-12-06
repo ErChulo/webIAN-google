@@ -1,0 +1,142 @@
+{
+ "em_px": 100,
+ "font": "\"Liberation Sans\"",
+ "cases": {
+  "Ax_x": {
+   "tex": "\\Ax{x}",
+   "width_em": 1.05,
+   "rise_em": 0.69,
+   "drop_em": 0.2
+  },
+  "Ax_xn": {
+   "tex": "\\Ax{x:\\angl{n}}",
+   "width_em": 1.84,
+   "rise_em": 0.69,
+   "drop_em": 0.28
+  },
+  "ax_xn": {
+   "tex": "\\ax{x:\\angl{n}}",
+   "width_em": 1.69,
+   "rise_em": 0.54,
+   "drop_em": 0.28
+  },
+  "axbar_xn": {
+   "tex": "\\ax*{x:\\angl{n}}",
+   "width_em": 1.71,
+   "rise_em": 0.69,
+   "drop_em": 0.28,
+   "accent_h_em": 0.06,
+   "accent_gap_em": 0.09
+  },
+  "axdue_xn": {
+   "tex": "\\ax**{x:\\angl{n}}",
+   "width_em": 1.69,
+   "rise_em": 0.73,
+   "drop_em": 0.28,
+   "accent_h_em": 0.07,
+   "accent_gap_em": 0.12
+  },
+  "axdue_x": {
+   "tex": "\\ax**{x}",
+   "width_em": 0.9,
+   "rise_em": 0.73,
+   "drop_em": 0.2,
+   "accent_h_em": 0.07,
+   "accent_gap_em": 0.12
+  },
+  "Axbar_xn": {
+   "tex": "\\Ax*{x:\\angl{n}}",
+   "width_em": 1.84,
+   "rise_em": 0.84,
+   "drop_em": 0.28,
+   "accent_h_em": 0.06,
+   "accent_gap_em": 0.09
+  },
+  "sxdue_xn": {
+   "tex": "\\sx**{x:\\angl{n}}",
+   "width_em": 1.64,
+   "rise_em": 0.73,
+   "drop_em": 0.28,
+   "accent_h_em": 0.07,
+   "accent_gap_em": 0.12
+  },
+  "aring_x": {
+   "tex": "\\aringx{x}",
+   "width_em": 0.9,
+   "rise_em": 0.78,
+   "drop_em": 0.2,
+   "accent_h_em": 0.21,
+   "accent_gap_em": 0.03
+  },
+  "ering_x": {
+   "tex": "\\eringx{x}",
+   "width_em": 0.9,
+   "rise_em": 0.78,
+   "drop_em": 0.2,
+   "accent_h_em": 0.21,
+   "accent_gap_em": 0.03
+  },
+  "Ax_term": {
+   "tex": "\\Ax{\\termxn}",
+   "width_em": 1.84,
+   "rise_em": 0.69,
+   "drop_em": 0.78
+  },
+  "Ax_pureendow": {
+   "tex": "\\Ax{\\pureendowxn}",
+   "width_em": 1.84,
+   "rise_em": 0.69,
+   "drop_em": 0.99
+  },
+  "Ax_endow": {
+   "tex": "\\Ax{\\endowxn}",
+   "width_em": 1.84,
+   "rise_em": 0.69,
+   "drop_em": 0.28
+  },
+  "actsymb_tk": {
+   "tex": "\\actsymb[t][k]{A}{x:\\angl{n}}",
+   "width_em": 2.18,
+   "rise_em": 0.93,
+   "drop_em": 0.28
+  },
+  "actsymb_2_xy": {
+   "tex": "\\actsymb[2]{A}{xy}",
+   "width_em": 1.79,
+   "rise_em": 0.69,
+   "drop_em": 0.34
+  },
+  "premium_t": {
+   "tex": "\\premium[t]{\\Ax{\\endowxn}}",
+   "width_em": 3.38,
+   "rise_em": 0.72,
+   "drop_em": 0.28
+  },
+  "premiumbar_t": {
+   "tex": "\\premium*[t]{\\Ax{\\endowxn}}",
+   "width_em": 3.38,
+   "rise_em": 0.84,
+   "drop_em": 0.28,
+   "accent_h_em": 0.06,
+   "accent_gap_em": 0.06
+  },
+  "reserve_t": {
+   "tex": "\\reserve[t]{\\Ax{x}}",
+   "width_em": 2.66,
+   "rise_em": 0.72,
+   "drop_em": 0.21
+  },
+  "paidup_t": {
+   "tex": "\\paidup[t]{\\Ax{x:\\angl{k}}}",
+   "width_em": 3.69,
+   "rise_em": 0.72,
+   "drop_em": 0.28
+  },
+  "qx_t": {
+   "tex": "\\qx[t]{x}",
+   "width_em": 1.16,
+   "rise_em": 0.54,
+   "drop_em": 0.21
+  }
+ }
+}
