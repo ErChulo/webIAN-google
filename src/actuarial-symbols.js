@@ -99,7 +99,7 @@ export class ActTwoLet extends BaseActuarialElement {
     const accent = this.getAttribute('accent') || '';
     let secondHtml = second;
     if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${second}</span>`;
-    if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-mark">&uml;</span>${second}</span>`;
+    if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-due" aria-hidden="true"></span>${second}</span>`;
     this.shadowRoot.innerHTML = `<span class="twolet">(${first}<span class="twolet-second">${secondHtml}</span>)</span>`;
   }
 }
@@ -125,7 +125,7 @@ export class ActSymb extends BaseActuarialElement {
   render() {
     const { principal, ul, ll, ur, lr, accent, prefix } = this.getConfig();
     let accentHtml = '';
-    if (accent === 'due') accentHtml = `<span class="accent-mark">&uml;</span>`;
+    if (accent === 'due') accentHtml = `<span class="accent-due" aria-hidden="true"></span>`;
     else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
     else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
     else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;

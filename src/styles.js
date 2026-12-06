@@ -18,26 +18,27 @@ const css = `
   .grid {
     display: inline-grid;
     grid-template-columns: auto auto auto;
-    grid-template-rows: var(--act-row-offset) auto var(--act-row-offset);
+    grid-template-rows: auto;
     align-items: baseline;
   }
 
   .principal {
     grid-column: 2;
-    grid-row: 1 / 4;
+    grid-row: 1;
     align-self: baseline;
     padding: 0 var(--act-script-gap);
   }
 
   .script {
-    font-size: var(--act-script-scale);
+    font-size: calc(var(--act-script-scale) * 1em);
     line-height: 1;
   }
 
-  .ul { grid-column: 1; grid-row: 1; text-align: right; align-self: end; }
-  .ll { grid-column: 1; grid-row: 3; text-align: right; align-self: start; }
-  .ur { grid-column: 3; grid-row: 1; text-align: left;  align-self: end; }
-  .lr { grid-column: 3; grid-row: 3; text-align: left;  align-self: start; }
+  /* All cells share the principal's baseline; visual offsets do not move it. */
+  .ul, .ll { grid-column: 1; grid-row: 1; text-align: right; }
+  .ur, .lr { grid-column: 3; grid-row: 1; text-align: left; }
+  .ul, .ur { transform: translateY(calc(-2.08 * var(--act-row-offset))); }
+  .ll, .lr { transform: translateY(calc(0.667 * var(--act-row-offset))); }
 
   /* Extended \actsymb prefix for \premium, \reserve, \paidup */
   .prefix-wrap {
@@ -87,22 +88,46 @@ const css = `
 
   /* Precedence Stacking (\nthtop / \nthbottom) */
   .preced-wrap {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
+    position: relative;
+    display: inline-block;
     vertical-align: baseline;
-    line-height: 0.85;
+    line-height: inherit;
   }
   .preced-num {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
     font-size: 0.72em;
-    line-height: 0.9;
+    line-height: 1;
   }
+  .preced-num:first-child { bottom: calc(100% + 0.3em); }
+  .preced-num:last-child { top: 100%; }
 
   /* Top accents (due ¨, continuous ¯, paid-up ~, ring °) */
   .accent-wrap {
     position: relative;
     display: inline-block;
   }
+  /* Draw the due dots inside the letter's own box, without a spacing glyph. */
+  .accent-due {
+    position: absolute;
+    left: 50%;
+    top: 0.06em;
+    width: 0.36em;
+    height: 0.1em;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .accent-due::before, .accent-due::after {
+    content: '';
+    position: absolute;
+    width: 0.1em;
+    height: 0.1em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .accent-due::before { left: 0; }
+  .accent-due::after { right: 0; }
   .accent-mark {
     position: absolute;
     left: 50%;

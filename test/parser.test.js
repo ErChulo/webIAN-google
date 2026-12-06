@@ -24,10 +24,11 @@ function assertOnlySpans(html, label = '') {
       continue;
     }
     open += 1;
-    // Attribute whitelist: class / part / title only.
+    // Attribute whitelist: class / part / title and decorative aria-hidden.
     const inner = tag.replace(/^<span/, '').replace(/>$/, '');
     const leftover = inner
-      .replace(/\s*(class|part|title)\s*=\s*"[^"]*"/g, '');
+      .replace(/\s*(class|part|title)\s*=\s*"[^"]*"/g, '')
+      .replace(/\s*aria-hidden="true"/g, '');
     assert.match(leftover.trim(), /^$/, `disallowed attribute in ${JSON.stringify(tag)}${where}`);
   }
   assert.equal(open, close, `unbalanced span tags (open ${open}, close ${close})${where}`);
@@ -105,7 +106,7 @@ test('3: every <act-math> body in README and test.html renders with no leaked ba
   }
 });
 
-test('4: output whitelist — only balanced <span> tags with class/part/title', async () => {
+test('4: output whitelist — only balanced <span> tags with safe attributes', async () => {
   const corpus = [
     ...(await readmeMacroTokens()),
     ...(await siteSamples()),

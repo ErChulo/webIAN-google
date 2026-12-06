@@ -75,7 +75,7 @@ function readStars(str, pos) {
 
 function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '', prefixAccent = '' }, depth = 0) {
   let accentHtml = '';
-  if (accent === 'due') accentHtml = `<span class="accent-mark">&uml;</span>`;
+  if (accent === 'due') accentHtml = `<span class="accent-due" aria-hidden="true"></span>`;
   else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
   else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
   else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
@@ -353,7 +353,7 @@ export function renderTex(input, depth = 0) {
 
       let secondHtml = spec.second;
       if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${spec.second}</span>`;
-      if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-mark">&uml;</span>${spec.second}</span>`;
+      if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-due" aria-hidden="true"></span>${spec.second}</span>`;
 
       const twoLetHtml = `<span class="twolet">(${spec.first}<span class="twolet-second">${secondHtml}</span>)</span>`;
       out += renderSymbolGrid({

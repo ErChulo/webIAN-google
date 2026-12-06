@@ -14,7 +14,7 @@ import { brotliDecompressSync } from 'node:zlib';
 import { join, extname, normalize, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const RUN = process.argv.includes('--browser');
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]+$/, '');
@@ -62,6 +62,7 @@ async function ensureSparticuzLibs() {
 }
 
 async function launchBrowser() {
+  if (process.env.BROWSER === 'webkit') return webkit.launch();
   try {
     return await chromium.launch(); // Playwright-managed browser (CI)
   } catch {
@@ -235,9 +236,9 @@ test('R2: property accessors change shadow text; due toggles the diaeresis', { s
     ann.x = 'x'; ann.n = 'n';
     document.body.append(ann);
     ann.due = true;
-    out.dueOn = ann.due === true && !!ann.shadowRoot.querySelector('.accent-mark');
+    out.dueOn = ann.due === true && !!ann.shadowRoot.querySelector('.accent-due');
     ann.due = false;
-    out.dueOff = ann.due === false && !ann.shadowRoot.querySelector('.accent-mark');
+    out.dueOff = ann.due === false && !ann.shadowRoot.querySelector('.accent-due');
 
     const prec = document.createElement('act-preced');
     prec.num = '1'; prec.pos = 'bottom';
@@ -386,5 +387,93 @@ test('R5: page survives localStorage throwing', { skip }, async () => {
   // The page must still be interactive.
   await page.click('#tab-docs');
   await page.waitForSelector('#docs-toc a');
+  await context.close();
+});
+
+
+test('notation: inline baselines, scaled statuses, due dots and precedence', { skip }, async () => {
+  const { page, context } = await openPage('/test/notation.html');
+  await page.waitForFunction(() => customElements.get('act-math') &&
+    [...document.querySelectorAll('act-math, act-annuity')].every(el => el.shadowRoot?.querySelector('.grid')));
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.row')].map(row => {
+    const box = el => { const r = el.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,right:r.right}; };
+    const baseline = el => {
+      const m = document.createElement('span');
+      m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      el.append(m); const b = m.getBoundingClientRect().top; m.remove(); return b;
+    };
+    const symbols = [...row.querySelectorAll('act-math, act-annuity')].map(el => {
+      const root = el.shadowRoot, principal = root.querySelector('.accent-wrap');
+      const status = root.querySelector('.lr'), angle = status.querySelector('.angl');
+      const dot = principal.querySelector('.accent-due');
+      const prec = status.querySelector('.preced-wrap');
+      const result = {
+        principal: box(principal), principalBaseline: baseline(principal),
+        status: box(status), statusBaseline: baseline(status),
+        angle: box(angle), angleBaseline: baseline(angle),
+        statusSize: parseFloat(getComputedStyle(status).fontSize),
+        angleSize: parseFloat(getComputedStyle(angle).fontSize),
+        borderTop: parseFloat(getComputedStyle(angle).borderTopWidth),
+        borderRight: parseFloat(getComputedStyle(angle).borderRightWidth),
+        dot: dot && box(dot),
+        dotContent: dot && dot.textContent,
+        dotBefore: dot && getComputedStyle(dot, '::before').backgroundColor,
+        dotAfter: dot && getComputedStyle(dot, '::after').backgroundColor,
+        overflow: getComputedStyle(root.querySelector('.grid')).overflow,
+        precNum: prec && box(prec.querySelector('.preced-num')),
+        precTarget: prec && box(prec.children[1]),
+        statusText: status.textContent.trim(),
+      };
+      return result;
+    });
+    return {font:row.dataset.font, size:Number(row.dataset.size), symbols};
+  }));
+  for (const { font, size, symbols } of rows) {
+    const label = `${font} ${size}px`;
+    const main = symbols[0].principalBaseline;
+    for (const s of symbols) {
+      assert.ok(Math.abs(s.principalBaseline - main) < 0.5, `${label}: main baselines ${JSON.stringify(s)}`);
+      assert.ok(s.statusSize < size && Math.abs(s.statusSize - size * 0.68) < 0.1, `${label}: script scale`);
+      assert.ok(Math.abs(s.statusSize - s.angleSize) < 0.1, `${label}: duration not scaled twice`);
+      assert.ok(s.statusBaseline - s.principalBaseline > size * 0.05 && s.statusBaseline - s.principalBaseline < size * 0.3, `${label}: status baseline ${JSON.stringify(s)}`);
+      assert.ok(Math.abs(s.angleBaseline - s.statusBaseline) < 1, `${label}: angle baseline`);
+      assert.ok(s.borderTop >= 1 && s.borderRight >= 1, `${label}: angle stroke visible`);
+      assert.ok(s.angle.width > 0 && s.angle.height > 0 && s.statusText.includes('x:') && s.statusText.includes('n'), `${label}: status content`);
+      assert.ok(s.principal.right <= s.status.x + 0.5 && s.status.right >= s.angle.right - 0.5, `${label}: no principal/status overlap`);
+      assert.equal(s.overflow, 'visible', `${label}: grid must not clip notation`);
+    }
+    for (const i of [1,2,5]) {
+      const s = symbols[i];
+      assert.ok(s.dot && s.dotContent === '' && s.dotBefore !== 'rgba(0, 0, 0, 0)' && s.dotAfter !== 'rgba(0, 0, 0, 0)', `${label}: due uses visible drawn dots`);
+      assert.ok(Math.abs((s.dot.x + s.dot.width/2) - (s.principal.x + s.principal.width/2)) < 0.5, `${label}: dots centered over principal`);
+      assert.ok(s.dot.y >= s.principal.y && s.dot.bottom < s.principal.bottom, `${label}: dots in principal box`);
+    }
+    for (const i of [3,4]) {
+      const s = symbols[i];
+      assert.ok(s.precNum.bottom <= s.precTarget.y + 0.5, `${label}: precedence above target ${JSON.stringify(s)}`);
+      assert.ok(Math.abs(s.precNum.x + s.precNum.width/2 - s.precTarget.x - s.precTarget.width/2) < 0.5, `${label}: precedence centered`);
+    }
+    assert.ok(symbols[3].precTarget.right < symbols[3].angle.x + 0.5, `${label}: term precedence over x`);
+    assert.ok(Math.abs(symbols[4].precTarget.x - symbols[4].angle.x) < 0.5, `${label}: pure endowment precedence over duration`);
+  }
+  await context.close();
+});
+
+test('notation: playground renders the built bundle for each requested expression', { skip }, async () => {
+  const { page, context } = await openPage('/index.html');
+  for (const expression of [String.raw`\ax{x:\angln}`, String.raw`\ax**{x:\angln}`,
+    String.raw`\ax**{\endowxn}`, String.raw`\Ax{\termxn}`, String.raw`\Ax{\pureendowxn}`]) {
+    await page.fill('#code-input', expression);
+    await page.waitForFunction(value => {
+      const m = document.querySelector('#preview-pane act-math');
+      return m?.textContent.trim() === value && !!m.shadowRoot?.querySelector('.lr .angl');
+    }, expression);
+    const details = await page.locator('#preview-pane act-math').evaluate(el => ({
+      dot: !!el.shadowRoot.querySelector('.accent-due'),
+      precedent: !!el.shadowRoot.querySelector('.preced-num'),
+    }));
+    assert.equal(details.dot, expression.includes('**'));
+    assert.equal(details.precedent, /termxn|pureendowxn/.test(expression));
+  }
   await context.close();
 });

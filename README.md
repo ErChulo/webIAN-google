@@ -365,6 +365,16 @@ Accept `[ll][ul]{benefit}[ur]`.
 
 ## Limitations
 
+**Known notation defects (not release-ready):**
+
+- Life-table shortcuts `\lx` / `<act-lx>` use a plain `l` instead of TeX's
+  `\ell`; `\Lx` and `\Dx` use plain capitals instead of calligraphic
+  `\mathcal{L}` and `\mathcal{D}`.
+- Reserve marks in `\reserve[ll][ul]{benefit}[ur]` are laid out around the
+  benefit rather than the reserve `V` (the same issue affects `\premium`
+  and `\paidup`). These remain outside the accent/status fix.
+
+
 This library is a structural re-implementation of the macro set documented in
 `actuarialsymbol.dtx`; it does not reproduce LaTeX's exact box metrics. The
 macro-by-macro status (supported / partial / missing, with mismatches listed
@@ -387,7 +397,7 @@ All components inherit `font-family`, `font-size`, and `color` from their surrou
 | :--- | :--- | :--- |
 | `--act-script-scale` | `0.68` | Font size multiplier for corner scripts (`ul`, `ll`, `ur`, `lr`). |
 | `--act-script-gap` | `0.04em` | Horizontal padding between the principal symbol and corner scripts. |
-| `--act-row-offset` | `0.36em` | Vertical height of the upper and lower script rows in the grid. |
+| `--act-row-offset` | `0.36em` | Controls the vertical displacement of corner scripts relative to the main-letter baseline. |
 | `--act-stroke` | `max(1px, 0.065em)` | Line thickness for actuarial angles, roofs, overlines, and continuous bars. |
 | `--act-twolet-kern` | `-0.07em` | Horizontal kerning between letters inside `\twoletsymb` (e.g., `(IA)`). |
 
