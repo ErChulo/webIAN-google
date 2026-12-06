@@ -6,7 +6,7 @@
 
 A zero-dependency Web Components library that implements the macros listed below from **`actuarialsymbol.dtx`** and **`actuarialangle.sty`** for sans-serif and monospace web fonts. Macro-by-macro status against the dtx is tracked in [COVERAGE.md](./COVERAGE.md).
 
-Designed for direct CDN delivery via ESM or `<script>` tags—no server calls, no MathJax/KaTeX overhead, and native font inheritance.
+Designed for direct CDN delivery via ESM or `<script>` tags—no server calls and no MathJax/KaTeX overhead.
 
 ---
 
@@ -395,7 +395,7 @@ explicitly) lives in [COVERAGE.md](./COVERAGE.md).
 
 ## Styling & CSS Custom Properties
 
-All components inherit `font-family`, `font-size`, and `color` from their surrounding DOM context. Override the CSS custom properties below on `:root` or on individual tags to fine-tune optical spacing for specific sans-serif or monospace typefaces:
+Components inherit `font-size` and `color`. The default font is the bundled Arimo subset; use the `mono` attribute for the bundled Cousine subset. `--act-font` overrides the font stack, but other fonts are unsupported. Visual calibration and the corresponding warnings remain incomplete. Override the CSS custom properties below on `:root` or individual tags to adjust spacing:
 
 | CSS Variable | Default | Description |
 | :--- | :--- | :--- |
