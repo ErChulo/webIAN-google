@@ -15,6 +15,7 @@ jobs:
         with:
           node-version: '20'
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm run check
+      - run: BROWSER=webkit npm run test:browser
       - run: npm audit --omit=dev --audit-level=high

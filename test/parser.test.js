@@ -24,10 +24,11 @@ function assertOnlySpans(html, label = '') {
       continue;
     }
     open += 1;
-    // Attribute whitelist: class / part / title only.
+    // Attribute whitelist: class / part / title and decorative aria-hidden.
     const inner = tag.replace(/^<span/, '').replace(/>$/, '');
     const leftover = inner
-      .replace(/\s*(class|part|title)\s*=\s*"[^"]*"/g, '');
+      .replace(/\s*(class|part|title)\s*=\s*"[^"]*"/g, '')
+      .replace(/\s*aria-hidden="true"/g, '');
     assert.match(leftover.trim(), /^$/, `disallowed attribute in ${JSON.stringify(tag)}${where}`);
   }
   assert.equal(open, close, `unbalanced span tags (open ${open}, close ${close})${where}`);
@@ -105,7 +106,7 @@ test('3: every <act-math> body in README and test.html renders with no leaked ba
   }
 });
 
-test('4: output whitelist — only balanced <span> tags with class/part/title', async () => {
+test('4: output whitelist — only balanced <span> tags with safe attributes', async () => {
   const corpus = [
     ...(await readmeMacroTokens()),
     ...(await siteSamples()),
@@ -190,9 +191,9 @@ test('R1: \\premium*/\\reserve*/\\paidup* bar the prefix only', () => {
   assert.equal((star.match(/accent-bar/g) || []).length, 1,
     'exactly one bar for \\premium*');
   assert.match(star,
-    /<span class="prefix-wrap"><span class="prefix-char"><span class="accent-wrap"><span class="accent-bar">/,
+    /<span class="prefix-char"><span class="accent-wrap cap"><span class="accent-bar">/,
     'bar sits inside the prefix wrapper');
-  const grid = star.split('<span class="grid"')[1] || '';
+  const grid = star.split('(<span class="accent-wrap')[1] || '';
   assert.ok(!grid.includes('accent-bar'), 'no bar on the inner benefit');
 
   assert.equal((renderTex('\\premium[t]{\\Ax{x}}').match(/accent-bar/g) || []).length, 0,
@@ -226,4 +227,13 @@ test('R7.4: 20,000 nested \\group{ hit the depth limit — <100ms, no throw', ()
   assertOnlySpans(out, 'deep nesting');
   assert.ok(out.includes('class="err"'), 'overflow lands in an .err span');
   assert.ok(out.includes('Nesting too deep'), 'err span explains the limit');
+});
+
+test('R8 starting patch: capital bars remain on their own characters', () => {
+  const single = renderTex('\\Ax*{x}');
+  assert.match(single, /class="accent-wrap cap"><span class="accent-bar"/);
+  const nested = renderTex('\\premium*[t]{\\Ax*{x}}');
+  assert.equal((nested.match(/class="accent-wrap cap"><span class="accent-bar"/g) || []).length, 2);
+  const lower = renderTex('\\ax*{x}');
+  assert.match(lower, /class="accent-wrap"><span class="accent-bar"/);
 });

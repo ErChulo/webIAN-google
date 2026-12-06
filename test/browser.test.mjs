@@ -14,7 +14,7 @@ import { brotliDecompressSync } from 'node:zlib';
 import { join, extname, normalize, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const RUN = process.argv.includes('--browser');
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]+$/, '');
@@ -62,6 +62,7 @@ async function ensureSparticuzLibs() {
 }
 
 async function launchBrowser() {
+  if (process.env.BROWSER === 'webkit') return webkit.launch();
   try {
     return await chromium.launch(); // Playwright-managed browser (CI)
   } catch {
@@ -201,8 +202,8 @@ test('R1: browser renderTex bars the prefix of \\premium* only', { skip }, async
   });
   assert.equal((out.star.match(/accent-bar/g) || []).length, 1);
   assert.match(out.star,
-    /<span class="prefix-wrap"><span class="prefix-char"><span class="accent-wrap"><span class="accent-bar">/);
-  const grid = out.star.split('<span class="grid"')[1] || '';
+    /<span class="prefix-char"><span class="accent-wrap cap"><span class="accent-bar">/);
+  const grid = out.star.split('(<span class="accent-wrap')[1] || '';
   assert.ok(!grid.includes('accent-bar'), 'no bar on the inner benefit');
   assert.equal((out.plain.match(/accent-bar/g) || []).length, 0, 'no star, no bar');
   assert.equal((out.symb.match(/accent-bar/g) || []).length, 0, 'actsymb without accent has no bar');
@@ -235,9 +236,9 @@ test('R2: property accessors change shadow text; due toggles the diaeresis', { s
     ann.x = 'x'; ann.n = 'n';
     document.body.append(ann);
     ann.due = true;
-    out.dueOn = ann.due === true && !!ann.shadowRoot.querySelector('.accent-mark');
+    out.dueOn = ann.due === true && !!ann.shadowRoot.querySelector('.accent-due');
     ann.due = false;
-    out.dueOff = ann.due === false && !ann.shadowRoot.querySelector('.accent-mark');
+    out.dueOff = ann.due === false && !ann.shadowRoot.querySelector('.accent-due');
 
     const prec = document.createElement('act-preced');
     prec.num = '1'; prec.pos = 'bottom';
@@ -386,5 +387,156 @@ test('R5: page survives localStorage throwing', { skip }, async () => {
   // The page must still be interactive.
   await page.click('#tab-docs');
   await page.waitForSelector('#docs-toc a');
+  await context.close();
+});
+
+
+test('notation: inline baselines, scaled statuses, due dots and precedence', { skip }, async () => {
+  const { page, context } = await openPage('/test/notation.html');
+  await page.waitForFunction(() => customElements.get('act-math') &&
+    [...document.querySelectorAll('act-math, act-annuity')].every(el => el.shadowRoot?.querySelector('.grid')));
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.row')].map(row => {
+    const box = el => { const r = el.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,right:r.right}; };
+    const baseline = el => {
+      const m = document.createElement('span');
+      m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      el.append(m); const b = m.getBoundingClientRect().top; m.remove(); return b;
+    };
+    const symbols = [...row.querySelectorAll('act-math, act-annuity')].map(el => {
+      const root = el.shadowRoot, principal = root.querySelector('.accent-wrap');
+      const status = root.querySelector('.lr'), angle = status.querySelector('.angl');
+      const dot = principal.querySelector('.accent-due');
+      const prec = status.querySelector('.preced-wrap');
+      const result = {
+        principal: box(principal), principalBaseline: baseline(principal),
+        status: box(status), statusBaseline: baseline(status),
+        angle: box(angle), angleBaseline: baseline(angle),
+        statusSize: parseFloat(getComputedStyle(status).fontSize),
+        angleSize: parseFloat(getComputedStyle(angle).fontSize),
+        borderTop: parseFloat(getComputedStyle(angle).borderTopWidth),
+        borderRight: parseFloat(getComputedStyle(angle).borderRightWidth),
+        dot: dot && box(dot),
+        dotContent: dot && dot.textContent,
+        dotBefore: dot && getComputedStyle(dot, '::before').backgroundColor,
+        dotAfter: dot && getComputedStyle(dot, '::after').backgroundColor,
+        overflow: getComputedStyle(root.querySelector('.grid')).overflow,
+        precNum: prec && box(prec.querySelector('.preced-num')),
+        precTarget: prec && box(prec.children[1]),
+        statusText: status.textContent.trim(),
+      };
+      return result;
+    });
+    return {font:row.dataset.font, size:Number(row.dataset.size), symbols};
+  }));
+  for (const { font, size, symbols } of rows) {
+    const label = `${font} ${size}px`;
+    const main = symbols[0].principalBaseline;
+    for (const s of symbols) {
+      assert.ok(Math.abs(s.principalBaseline - main) < 0.5, `${label}: main baselines ${JSON.stringify(s)}`);
+      assert.ok(s.statusSize < size && Math.abs(s.statusSize - size * 0.7) < 0.1, `${label}: script scale`);
+      assert.ok(Math.abs(s.statusSize - s.angleSize) < 0.1, `${label}: duration not scaled twice`);
+      assert.ok(s.statusBaseline - s.principalBaseline > size * 0.05 && s.statusBaseline - s.principalBaseline < size * 0.3, `${label}: status baseline ${JSON.stringify(s)}`);
+      assert.ok(Math.abs(s.angleBaseline - s.statusBaseline) < 1, `${label}: angle baseline`);
+      assert.ok(s.borderTop >= 1 && s.borderRight >= 1, `${label}: angle stroke visible`);
+      assert.ok(s.angle.width > 0 && s.angle.height > 0 && s.statusText.includes('x:') && s.statusText.includes('n'), `${label}: status content`);
+      assert.ok(s.principal.right <= s.status.x + 0.5 && s.status.right >= s.angle.right - 0.5, `${label}: no principal/status overlap`);
+      assert.equal(s.overflow, 'visible', `${label}: grid must not clip notation`);
+    }
+    for (const i of [1,2,5]) {
+      const s = symbols[i];
+      assert.ok(s.dot && s.dotContent === '' && s.dotBefore !== 'rgba(0, 0, 0, 0)' && s.dotAfter !== 'rgba(0, 0, 0, 0)', `${label}: due uses visible drawn dots`);
+      assert.ok(Math.abs((s.dot.x + s.dot.width/2) - (s.principal.x + s.principal.width/2)) < 0.5, `${label}: dots centered over principal`);
+      assert.ok(s.dot.y >= s.principal.y && s.dot.bottom < s.principal.bottom, `${label}: dots in principal box`);
+    }
+    for (const i of [3,4]) {
+      const s = symbols[i];
+      assert.ok(s.precNum.bottom <= s.precTarget.y + 0.5, `${label}: precedence above target ${JSON.stringify(s)}`);
+      assert.ok(Math.abs(s.precNum.x + s.precNum.width/2 - s.precTarget.x - s.precTarget.width/2) < 0.5, `${label}: precedence centered`);
+    }
+    assert.ok(symbols[3].precTarget.right < symbols[3].angle.x + 0.5, `${label}: term precedence over x`);
+    assert.ok(Math.abs(symbols[4].precTarget.x - symbols[4].angle.x) < 0.5, `${label}: pure endowment precedence over duration`);
+  }
+  await context.close();
+});
+
+test('notation: playground renders the built bundle for each requested expression', { skip }, async () => {
+  const { page, context } = await openPage('/index.html');
+  for (const expression of [String.raw`\ax{x:\angln}`, String.raw`\ax**{x:\angln}`,
+    String.raw`\ax**{\endowxn}`, String.raw`\Ax{\termxn}`, String.raw`\Ax{\pureendowxn}`]) {
+    await page.fill('#code-input', expression);
+    await page.waitForFunction(value => {
+      const m = document.querySelector('#preview-pane act-math');
+      return m?.textContent.trim() === value && !!m.shadowRoot?.querySelector('.lr .angl');
+    }, expression);
+    const details = await page.locator('#preview-pane act-math').evaluate(el => ({
+      dot: !!el.shadowRoot.querySelector('.accent-due'),
+      precedent: !!el.shadowRoot.querySelector('.preced-num'),
+    }));
+    assert.equal(details.dot, expression.includes('**'));
+    assert.equal(details.precedent, /termxn|pureendowxn/.test(expression));
+  }
+  await context.close();
+});
+
+
+test('R8 step 0: shared bundled fonts gate rendering and mono reflects', { skip }, async () => {
+  const { page, context } = await openPage('/test/notation.html', { initScript: () => {
+    const NativeFontFace = window.FontFace;
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    window.releaseFonts = release;
+    window.fontCreations = 0;
+    window.fontErrors = [];
+    window.FontFace = function (...args) {
+      window.fontCreations++;
+      const face = new NativeFontFace(...args);
+      const original = face.load.bind(face);
+      face.load = () => gate.then(original).catch(err => { window.fontErrors.push(String(err)); throw err; });
+      return face;
+    };
+  }});
+  const pending = await page.locator('act-math').first().evaluate(el => ({
+    visibility: getComputedStyle(el).visibility,
+    ready: el.hasAttribute('data-font-ready'),
+    children: el.shadowRoot.childNodes.length,
+  }));
+  assert.deepEqual(pending, { visibility: 'hidden', ready: false, children: 0 });
+  await page.evaluate(() => window.releaseFonts());
+  await page.waitForFunction(() => [...document.querySelectorAll('act-math, act-annuity')]
+    .every(el => el.hasAttribute('data-font-ready')));
+  const info = await page.evaluate(() => {
+    const sans = document.querySelector('.row[data-font="sans-serif"] act-math');
+    const mono = document.querySelector('.row[data-font="monospace"] act-math');
+    const styles = [getComputedStyle(sans).fontFamily, getComputedStyle(mono).fontFamily];
+    const faces = [...document.fonts].map(f => [f.family.replace(/^"|"$/g, ''), f.status]);
+    const before = mono.mono;
+    mono.mono = false;
+    const off = !mono.hasAttribute('mono');
+    mono.mono = true;
+    const on = mono.hasAttribute('mono');
+    return { styles, faces, before, off, on, fontErrors: window.fontErrors, count: window.fontCreations,
+      visible: getComputedStyle(sans).visibility, content: sans.shadowRoot.textContent };
+  });
+  assert.match(info.styles[0], /^"?Act Sans"?/);
+  assert.match(info.styles[1], /^"?Act Mono"?/);
+  assert.deepEqual(info.faces.sort(), [['Act Mono', 'loaded'], ['Act Sans', 'loaded']], JSON.stringify(info));
+  assert.equal(info.count, 2, 'faces created once for all elements');
+  assert.ok(info.before && info.off && info.on);
+  assert.equal(info.visible, 'visible');
+  assert.ok(info.content.includes('x'));
+  await context.close();
+});
+
+test('R8 step 0: failed font loads release the fallback instead of hiding text', { skip }, async () => {
+  const { page, context } = await openPage('/test/notation.html', { initScript: () => {
+    window.FontFace = class { load() { return Promise.reject(new Error('blocked')); } };
+  }});
+  await page.waitForFunction(() => [...document.querySelectorAll('act-math, act-annuity')]
+    .every(el => el.hasAttribute('data-font-ready')));
+  const visible = await page.locator('act-math').first().evaluate(el => ({
+    visibility: getComputedStyle(el).visibility,
+    rendered: !!el.shadowRoot.querySelector('.grid'),
+  }));
+  assert.deepEqual(visible, { visibility: 'visible', rendered: true });
   await context.close();
 });

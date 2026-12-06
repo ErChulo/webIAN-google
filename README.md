@@ -1,8 +1,12 @@
 # actuarial-symbols
 
+> **Work in progress:** embedded Arimo and Cousine font support is being added,
+> but glyph geometry has not yet been calibrated against an independent
+> reference. The font warnings and full visual-fidelity tests are not complete.
+
 A zero-dependency Web Components library that implements the macros listed below from **`actuarialsymbol.dtx`** and **`actuarialangle.sty`** for sans-serif and monospace web fonts. Macro-by-macro status against the dtx is tracked in [COVERAGE.md](./COVERAGE.md).
 
-Designed for direct CDN delivery via ESM or `<script>` tags—no server calls, no MathJax/KaTeX overhead, and native font inheritance.
+Designed for direct CDN delivery via ESM or `<script>` tags—no server calls and no MathJax/KaTeX overhead.
 
 ---
 
@@ -365,6 +369,16 @@ Accept `[ll][ul]{benefit}[ur]`.
 
 ## Limitations
 
+**Known notation defects (not release-ready):**
+
+- Life-table shortcuts `\lx` / `<act-lx>` use a plain `l` instead of TeX's
+  `\ell`; `\Lx` and `\Dx` use plain capitals instead of calligraphic
+  `\mathcal{L}` and `\mathcal{D}`.
+- Premium, reserve, and paid-up mark placement has only been checked for the
+  supplied examples; other script combinations remain unverified and may be
+  misplaced.
+
+
 This library is a structural re-implementation of the macro set documented in
 `actuarialsymbol.dtx`; it does not reproduce LaTeX's exact box metrics. The
 macro-by-macro status (supported / partial / missing, with mismatches listed
@@ -381,13 +395,18 @@ explicitly) lives in [COVERAGE.md](./COVERAGE.md).
 
 ## Styling & CSS Custom Properties
 
-All components inherit `font-family`, `font-size`, and `color` from their surrounding DOM context. Override the CSS custom properties below on `:root` or on individual tags to fine-tune optical spacing for specific sans-serif or monospace typefaces:
+Components inherit `font-size` and `color`. The default font is the bundled Arimo subset; use the `mono` attribute for the bundled Cousine subset. `--act-font` overrides the font stack, but other fonts are unsupported. Visual calibration and the corresponding warnings remain incomplete. Override the CSS custom properties below on `:root` or individual tags to adjust spacing:
 
 | CSS Variable | Default | Description |
 | :--- | :--- | :--- |
-| `--act-script-scale` | `0.68` | Font size multiplier for corner scripts (`ul`, `ll`, `ur`, `lr`). |
+| `--act-script-scale` | `0.7` | Font size multiplier for corner scripts (`ul`, `ll`, `ur`, `lr`). |
 | `--act-script-gap` | `0.04em` | Horizontal padding between the principal symbol and corner scripts. |
-| `--act-row-offset` | `0.36em` | Vertical height of the upper and lower script rows in the grid. |
+| `--act-sub-shift` | `0.15em` | Lower script baseline displacement. |
+| `--act-angle-sub-shift` | `0.24em` | Lower script displacement when a duration angle is present. |
+| `--act-tall-angle-sub-shift` | `0.35em` | Lower shift when the angle contains a tall glyph. |
+| `--act-prefix-sub-shift` | `0.25em` | Lower shift for a left prefix script. |
+| `--act-sup-sub-shift` | `0.33em` | Lower script displacement when an upper script is present. |
+| `--act-sup-shift` | `0.42em` | Upper script baseline displacement. |
 | `--act-stroke` | `max(1px, 0.065em)` | Line thickness for actuarial angles, roofs, overlines, and continuous bars. |
 | `--act-twolet-kern` | `-0.07em` | Horizontal kerning between letters inside `\twoletsymb` (e.g., `(IA)`). |
 

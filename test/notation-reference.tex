@@ -1,0 +1,16 @@
+% Independent reference: use the CTAN actuarialsymbol and actuarialangle packages.
+\documentclass{article}
+\usepackage{actuarialsymbol}
+\usepackage{actuarialangle}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\samples}[1]{Text $ #1{\ax{x:\angln}}\quad #1{\ax**{x:\angln}}\quad #1{\ax**{\endowxn}}\quad #1{\Ax{\termxn}}\quad #1{\Ax{\pureendowxn}} $ text}
+\begin{document}
+{\sffamily\fontsize{12}{24}\selectfont Sans-serif, 12pt (16 CSS px)\\\samples{\mathsf}\par}
+\bigskip
+{\sffamily\fontsize{18}{36}\selectfont Sans-serif, 18pt (24 CSS px)\\\samples{\mathsf}\par}
+\bigskip
+{\ttfamily\fontsize{12}{24}\selectfont Monospace, 12pt (16 CSS px)\\\samples{\mathtt}\par}
+\bigskip
+{\ttfamily\fontsize{18}{36}\selectfont Monospace, 18pt (24 CSS px)\\\samples{\mathtt}\par}
+\end{document}

@@ -1,20 +1,23 @@
 export function renderTex(input: string): string;
 
-export class ActAngl extends HTMLElement {}
-export class ActRoof extends HTMLElement {}
+export class ActAngl extends HTMLElement { mono: boolean; }
+export class ActRoof extends HTMLElement { mono: boolean; }
 
 export class ActPreced extends HTMLElement {
+  mono: boolean;
   pos: 'top' | 'bottom';
   num: string;
 }
 
 export class ActTwoLet extends HTMLElement {
+  mono: boolean;
   first: string;
   second: string;
   accent: '' | 'bar' | 'due';
 }
 
 export class ActSymb extends HTMLElement {
+  mono: boolean;
   principal: string;
   ul: string;
   ll: string;
@@ -36,7 +39,7 @@ export class ActShorthand extends ActSymb {
   ring: boolean;
 }
 
-export class ActMath extends HTMLElement {}
+export class ActMath extends HTMLElement { mono: boolean; }
 
 declare global {
   interface HTMLElementTagNameMap {

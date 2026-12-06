@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Notation layout regression fixture</title>
+<script type="module" src="../dist/actuarial-symbols.esm.js"></script>
+<style>
+  body { background: white; color: black; margin: 30px; }
+  .row { line-height: 2; white-space: nowrap; margin: 16px 0; }
+  .row > * { margin: 0 6px; }
+</style>
+<div id="fixture"></div>
+<script>
+  const samples = [String.raw`\ax{x:\angln}`, String.raw`\ax**{x:\angln}`,
+    String.raw`\ax**{\endowxn}`, String.raw`\Ax{\termxn}`,
+    String.raw`\Ax{\pureendowxn}`];
+  for (const font of ['sans-serif', 'monospace']) for (const size of [16, 24]) {
+    const row = document.createElement('div');
+    row.className = 'row'; row.dataset.font = font; row.dataset.size = size;
+    row.style.cssText = `font-family:${font};font-size:${size}px`;
+    row.append('Text ');
+    for (const sample of samples) {
+      const el = document.createElement('act-math'); if (font === 'monospace') el.setAttribute('mono', ''); el.textContent = sample; row.append(el);
+    }
+    const api = document.createElement('act-annuity');
+    if (font === 'monospace') api.setAttribute('mono', '');
+    api.setAttribute('x', 'x'); api.setAttribute('n', 'n'); api.setAttribute('due', ''); row.append(api, ' text');
+    document.querySelector('#fixture').append(row);
+  }
+</script>
