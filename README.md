@@ -370,6 +370,13 @@ This library is a structural re-implementation of the macro set documented in
 macro-by-macro status (supported / partial / missing, with mismatches listed
 explicitly) lives in [COVERAGE.md](./COVERAGE.md).
 
+- The optional `[kern]` argument of `\twoletsymb` and `[len]` of
+  `\nthtop`/`\nthbottom` are parsed but **ignored** — no TeX length
+  arithmetic (the default `\twoletkern = 0.1em` is not reproduced).
+- `_` (subscript) and `^` (superscript) are **not supported**; express
+  scripts through macro arguments (the corner positions of
+  `\actsymb`/`<act-symb>`) instead.
+
 ---
 
 ## Styling & CSS Custom Properties

@@ -387,6 +387,7 @@ async function loadDocs() {
     const res = await fetch('./README.md', { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const md = await res.text();
+    // README is trusted, same-origin content.
     docsContent.innerHTML = marked.parse(md);
 
     // The site header already carries the package name.

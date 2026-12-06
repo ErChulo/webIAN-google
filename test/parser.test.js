@@ -200,3 +200,30 @@ test('R1: \\premium*/\\reserve*/\\paidup* bar the prefix only', () => {
   assert.equal((renderTex('\\reserve*[x]{V}').match(/accent-bar/g) || []).length, 1);
   assert.equal((renderTex('\\paidup*[x]{W}').match(/accent-bar/g) || []).length, 1);
 });
+
+test('R7.1: unknown macro renders an .err span with title and its argument', () => {
+  const withArg = renderTex('\\foo{x}');
+  assert.match(withArg,
+    /<span class="err" title="Unsupported macro \\foo">\\foo<\/span>/,
+    'err span with title and raw name');
+  assert.ok(withArg.endsWith('x'), 'argument content rendered after the span');
+
+  const bare = renderTex('\\foo');
+  assert.match(bare, /class="err"/);
+
+  const nested = renderTex('\\foo{\\Ax{x}}');
+  assertOnlySpans(nested, 'unknown macro with nested argument');
+  assert.match(nested, /class="err"/);
+  assert.ok(nested.includes('class="grid"'), 'nested argument still renders');
+});
+
+test('R7.4: 20,000 nested \\group{ hit the depth limit — <100ms, no throw', () => {
+  const input = '\\group{'.repeat(20000);
+  const t0 = performance.now();
+  const out = renderTex(input);
+  const ms = performance.now() - t0;
+  assert.ok(ms < 100, `rendering took ${ms.toFixed(1)}ms (limit 100ms)`);
+  assertOnlySpans(out, 'deep nesting');
+  assert.ok(out.includes('class="err"'), 'overflow lands in an .err span');
+  assert.ok(out.includes('Nesting too deep'), 'err span explains the limit');
+});

@@ -3,7 +3,7 @@
   "version": "1.1.1-rc.1",
   "description": "Zero-dependency Web Components library that implements the macros listed below from actuarialsymbol.dtx and actuarialangle.sty for sans-serif and monospace web fonts.",
   "type": "module",
-  "main": "./dist/actuarial-symbols.min.js",
+  "main": "./dist/actuarial-symbols.esm.js",
   "module": "./dist/actuarial-symbols.esm.js",
   "types": "./index.d.ts",
   "jsdelivr": "./dist/actuarial-symbols.min.js",
