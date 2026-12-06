@@ -1,3 +1,4 @@
+# RC tags (vX.Y.Z-rc.N) create a GitHub pre-release and publish to npm tag `rc`.
 name: Build & Publish Release
 
 on:
@@ -20,6 +21,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify tag matches package.json version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version v$version"
+            exit 1
+          fi
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -29,13 +38,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build CDN and ESM bundles
-        run: npm run build
+      - name: Install Playwright browser for the test suite
+        run: npx playwright install --with-deps chromium
+
+      - name: Full check (build, dist diff, typecheck, unit + browser tests)
+        run: npm run check
 
       - name: Create GitHub Release with CDN artifacts
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
             dist/actuarial-symbols.esm.js
             dist/actuarial-symbols.min.js
@@ -44,6 +57,11 @@ jobs:
 
       - name: Publish to npm (if NPM_TOKEN is configured)
         if: ${{ env.NPM_TOKEN != '' }}
-        run: npm publish --provenance --access public
+        run: |
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            npm publish --provenance --access public --tag rc
+          else
+            npm publish --provenance --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

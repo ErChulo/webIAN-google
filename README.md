@@ -55,6 +55,8 @@ npm install actuarial-symbols
 import 'actuarial-symbols';
 ```
 
+Release candidates are tagged `vX.Y.Z-rc.N`, published to the npm `rc` tag, and available on the CDN with the same pattern: `https://cdn.jsdelivr.net/gh/ErChulo/webIAN-google@vX.Y.Z-rc.N/dist/actuarial-symbols.esm.js`.
+
 ---
 
 ## Quick Start
