@@ -56,12 +56,18 @@ function readStars(str, pos) {
   return { stars: '', nextPos: pos };
 }
 
-function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '' }) {
+function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '', prefixAccent = '' }) {
   let accentHtml = '';
   if (accent === 'due') accentHtml = `<span class="accent-mark">&uml;</span>`;
   else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
   else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
   else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
+
+  // prefixAccent === 'bar' draws the overline on the prefix character only
+  // (e.g. P̄ for \premium*), never on the inner benefit.
+  const prefixHtml = prefixAccent === 'bar'
+    ? `<span class="accent-wrap"><span class="accent-bar"></span>${renderTex(prefix)}</span>`
+    : renderTex(prefix);
 
   const core = `
     <span class="grid" part="grid">
@@ -76,7 +82,7 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
   `;
 
   if (prefix) {
-    return `<span class="prefix-wrap"><span class="prefix-char">${renderTex(prefix)}</span>(${core})</span>`;
+    return `<span class="prefix-wrap"><span class="prefix-char">${prefixHtml}</span>(${core})</span>`;
   }
   return core;
 }
@@ -353,6 +359,9 @@ export function renderTex(input) {
       const urOpt = readBracket(input, i);
       if (urOpt) i = urOpt.nextPos;
 
+      // \premium* / \reserve* / \paidup* bar the prefix character (P̄, Ṽ, W̄).
+      // The inner benefit keeps its own accent (from e.g. \Ax{x:}); the star
+      // must never add a bar to it.
       out += renderSymbolGrid({
         prefix: prefixChar,
         ll: opt1?.value || '',
@@ -360,7 +369,8 @@ export function renderTex(input) {
         principal: renderTex(symArg?.value || ''),
         lr: '',
         ur: urOpt?.value || '',
-        accent
+        accent: '',
+        prefixAccent: accent
       });
       continue;
     }
