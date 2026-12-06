@@ -22,7 +22,11 @@
   ],
   "scripts": {
     "build": "node build.mjs",
-    "dev": "npx serve ."
+    "dev": "npx serve .",
+    "test": "node --test test/*.test.*",
+    "test:browser": "node test/browser.test.mjs --browser",
+    "typecheck": "tsc --noEmit -p .",
+    "check": "npm run build && git diff --exit-code dist && npm run typecheck && npm test && npm run test:browser"
   },
   "keywords": [
     "actuarial",
@@ -35,7 +39,9 @@
   ],
   "license": "MIT",
   "devDependencies": {
+    "@sparticuz/chromium": "^158.0.0",
     "esbuild": "^0.24.0",
+    "playwright": "^1.65.2",
     "typescript": "^7.0.2"
   }
 }
